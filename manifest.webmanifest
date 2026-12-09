@@ -35,6 +35,15 @@
   }
  ],
  "id": "/app/",
+ "share_target": {
+  "action": "/app/",
+  "method": "GET",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "url": "url"
+  }
+ },
  "categories": [
   "finance",
   "health",

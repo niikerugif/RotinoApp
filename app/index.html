@@ -364,6 +364,25 @@ button.sm.out{color:var(--red);border-color:var(--line)}
 .payopt input[type=radio]{margin-top:3px;accent-color:var(--green);flex:none}
 .payopt .pt{display:flex;flex-direction:column;gap:3px;min-width:0}
 .payopt .pt .sub b{font-weight:700}
+.pcard{display:flex;gap:14px;align-items:center;margin-top:12px;padding:12px;border:1px solid var(--line2);border-radius:18px;background:var(--tile)}
+.pcard .prev{flex:none;width:84px;height:84px}
+.pcard .pbody{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.pcard input{background:transparent;border-color:transparent;padding:6px 8px;min-height:0}
+.pcard input:hover,.pcard input:focus{border-color:var(--line2);background:var(--card)}
+.pcard .pname{font-weight:700;font-size:16px}
+.pcard .pstore{font-size:13px;color:var(--mute)}
+.cmpcta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 2px 0}
+details.more{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:0 14px}
+details.more>summary{cursor:pointer;list-style:none;min-height:48px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"▾";margin-left:auto;color:var(--mute);transition:transform .2s}
+details.more[open]>summary::after{transform:rotate(180deg)}
+details.more>summary .sub{font-weight:400;font-size:12.5px}
+details.more[open]{padding-bottom:14px}
+.paych.many{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}
+.paych.many .payopt{padding:10px 12px;gap:10px}
+.paych.many .payopt:first-child{grid-column:1/-1}
+.paych.many .payopt .pt b:first-child{font-size:15px}
 .fetchst{display:block;min-height:0;margin:6px 2px 0;font-size:12.5px}
 .fetchst:empty{display:none}
 .fetchst.busy::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border:2px solid var(--line2);border-top-color:var(--green);border-radius:50%;vertical-align:-1px;animation:fspin .8s linear infinite}
@@ -628,7 +647,7 @@ function merge(incoming){
   DEF_CATS.forEach(c=>{ if(!d.fin.cats.includes(c)) d.fin.cats.push(c); });
   d.fin.wishes = (d.fin.wishes||[]).map(w=>({
     opts: dedupePick((Array.isArray(w.opts)?w.opts:[]).map(normOpt)), crit: normCrit(w.crit),
-    id:w.id, name:w.name||"", url:w.url||"", store:w.store||"", img:safeImg(w.img),
+    id:w.id, name:w.name||"", url:w.url||"", store:w.store||"", img:safeImg(w.img), plans:normPlans(w.plans),
     cash: w.cash!=null ? w.cash : (w.price||0), n:w.n||0, pv:w.pv||0, mode:w.mode||"avista",
     target:w.target||"", prio:["alta","media","baixa"].includes(w.prio)?w.prio:"media", saved:w.saved||0, done:!!w.done, created:w.created||mkey(new Date())
   }));
@@ -640,6 +659,19 @@ function merge(incoming){
 }
 async function init(){
   try{ await init0(); } finally { appReady = true; trySplash(); }
+}
+/* Rotino na lista "Compartilhar" do Android: o app da loja manda o link e a meta nova abre pronta */
+function handleShare(){
+  try{
+    const q = new URLSearchParams(location.search), title = q.get("title")||"", text = q.get("text")||"", url = q.get("url")||"";
+    if(!(title||text||url)) return;
+    history.replaceState(null, "", location.pathname);
+    const m = (url+" "+text+" "+title).match(/https?:\/\/[^\s<>"]+/);
+    ui.tab = "compras"; ui.wf = "new"; ui.wd = newDraft();
+    if(m) ui.wd.url = m[0].replace(/[).,;!?]+$/,""); else ui.wd.name = (text||title).trim().slice(0,80);
+    render(); window.scrollTo(0,0);
+    setTimeout(()=>{ const i = document.querySelector('form[data-form="wish"] input[name="url"]'); if(i && i.value) i.dispatchEvent(new Event("input",{bubbles:true})); }, 120);
+  }catch(e){}
 }
 async function init0(){
   ui.sbc = false; 
@@ -660,7 +692,7 @@ async function init0(){
       const rts = row ? (Date.parse(row.updated_at)||0) : 0;
       if(row && row.data && row.data.fin && (rts >= lts || !hasLocal)) S = merge(row.data);
       if(!S.profile.name && u.name) S.profile.name = u.name.split(" ")[0];
-      docRef = RotinoCloud.docRef; loaded = true; setStatus("salvo na nuvem"); render();
+      docRef = RotinoCloud.docRef; loaded = true; setStatus("salvo na nuvem"); render(); handleShare();
       if(!row || lts > rts) save();
     }catch(e){ docRef = null; setStatus("sem conexão, salvo neste aparelho"); render(); }
   }
@@ -682,7 +714,11 @@ const priceOf = w => {
 };
 const instPv = w => (w.opts && w.opts.length) ? ((pickedOpt(w) || cheapestOpt(w) || {}).pv || 0) : (w.pv || 0);
 const fv = n => n ? (Number.isInteger(+n) ? String(n) : (+n).toFixed(2)).replace(".",",") : "";
-const newDraft = () => ({name:"",url:"",store:"",cash:0,n:0,pv:0,mode:"avista",target:"",saved:0,prio:"media",img:"",opts:[],crit:[]});
+/* opções de parcelamento que a loja mostrou (só números, no máximo 8) */
+/* é link (e não um nome digitado): sem espaços e com ponto, como amazon.com.br/... */
+const isLink = v => { v = String(v||"").trim(); return !!v && !/\s/.test(v) && (/^https?:\/\//i.test(v) || /^[\w-]+(\.[\w-]+)+(\/|$|\?)/.test(v)); };
+const normPlans = a => (Array.isArray(a)?a:[]).map(p=>({n:parseInt(p&&p.n)||0, pv:Math.round((Number(p&&p.pv)||0)*100)/100})).filter(p=>p.n>=2&&p.n<=48&&p.pv>0).slice(0,8);
+const newDraft = () => ({name:"",url:"",store:"",cash:0,n:0,pv:0,mode:"avista",target:"",saved:0,prio:"media",img:"",plans:[],opts:[],crit:[]});
 const cloneWish = w => { const d = JSON.parse(JSON.stringify(w)); d.opts = (d.opts||[]).map(normOpt); d.crit = normCrit(d.crit); return d; };
 const recKey = n => norm(n).replace(/[^a-z ]/g," ").replace(/\b(compra|pagamento|pag|parcela|parc|debito|credito|em|de|da|do|no|na)\b/g," ").replace(/\s+/g," ").trim().slice(0,14);
 function recurring(){
@@ -1232,15 +1268,33 @@ function critBox(d){
     <div class="row" style="gap:6px;margin-bottom:8px">${crit.map(c=>`<span class="chip crit">${esc(c)}<button type="button" class="x" data-act="critdel" data-crit="${esc(c)}" aria-label="Remover critério ${esc(c)}">×</button></span>`).join("")}${sug.map(c=>`<button type="button" class="pill sug" data-act="critadd" data-crit="${esc(c)}">+ ${esc(c)}</button>`).join("")}</div>
     ${crit.length<8?`<div class="row" style="flex-wrap:nowrap"><input id="critin" class="grow" maxlength="30" placeholder="Novo critério (ex.: Cor, Peso)" aria-label="Novo critério" autocomplete="off"><button type="button" class="sm" data-act="critadd">Adicionar</button></div>`:""}</div>`;
 }
+/* forma de pagamento: com as opções que a loja mostrou, uma lista para tocar; sem elas, à vista ou parcelado (campos de preço) */
+const planOn = (d, p) => d.mode==="parcelado" && d.n===p.n && Math.abs((d.pv||0)-p.pv) < 0.005;
+function payHtml(d){
+  const plans = (d.plans||[]).filter(p=>p && p.n>=2 && p.pv>0), cash = d.cash||0, cmp = d.opts.length>0;
+  if(!cmp && plans.length){
+    return `<div class="paych many" role="radiogroup" aria-label="Forma de pagamento">
+      <label class="payopt"><input type="radio" name="mode" value="avista" ${d.mode!=="parcelado"?"checked":""}><span class="pt"><b>À vista</b><span class="sub" id="pay-av">${cash?brl(cash):"preencha o preço"}</span></span></label>
+      ${plans.map(p=>{ const t = p.n*p.pv, extra = cash ? t-cash : 0, pct = cash ? (t/cash-1)*100 : 0;
+        return `<label class="payopt"><input type="radio" name="mode" value="parcelado" data-plan="${p.n}|${p.pv}" ${planOn(d,p)?"checked":""}><span class="pt"><b>${p.n}× ${brl(p.pv)}</b><span class="sub">${brl(t)}</span>${extra>0.5?`<span class="sub"><b class="neg">+${brl(extra)} (${pct.toFixed(0)}%)</b></span>`:`<span class="sub"><b class="pos">sem juros</b></span>`}</span></label>`; }).join("")}
+    </div>`;
+  }
+  return `<div class="paych" role="radiogroup" aria-label="Forma de pagamento">
+      <label class="payopt"><input type="radio" name="mode" value="avista" ${d.mode!=="parcelado"?"checked":""}><span class="pt"><b>À vista</b><span class="sub" id="pay-av">${cmp?"preço à vista da opção escolhida":"preencha o preço"}</span></span></label>
+      <label class="payopt"><input type="radio" name="mode" value="parcelado" ${d.mode==="parcelado"?"checked":""}><span class="pt"><b>Parcelado</b><span class="sub" id="pay-pc">${cmp?"total parcelado da opção escolhida":"preencha as parcelas"}</span></span></label>
+    </div>`;
+}
+/* foto da meta: atualiza o cartão do produto e a miniatura em "Mais detalhes" */
+function setPrev(src){ ["#wprev","#wprev2"].forEach(q=>{ const p = $(q); if(p) p.innerHTML = src ? `<img alt="" src="${esc(src)}">` : "foto"; }); }
+function refreshPay(){ const el = $("#payarea"); if(el && ui.wd){ syncDraft(); el.innerHTML = payHtml(ui.wd); updateWishSum(); } }
 function wishForm(){
   const d = ui.wd; if(!d) return "";
   const cmp = d.opts.length > 0, isNew = ui.wf==="new";
-  const tail = `<div class="sub" style="margin:6px 2px 8px">Vou pagar:</div>
-    <div class="paych" role="radiogroup" aria-label="Forma de pagamento">
-      <label class="payopt"><input type="radio" name="mode" value="avista" ${d.mode!=="parcelado"?"checked":""}><span class="pt"><b>À vista</b><span class="sub" id="pay-av">${cmp?"preço à vista da opção escolhida":"preencha o preço"}</span></span></label>
-      <label class="payopt"><input type="radio" name="mode" value="parcelado" ${d.mode==="parcelado"?"checked":""}><span class="pt"><b>Parcelado</b><span class="sub" id="pay-pc">${cmp?"total parcelado da opção escolhida":"preencha as parcelas"}</span></span></label>
-    </div>
-    <div class="f3"><label class="fld">Prioridade<select name="prio">${PRIOS.map(([k,l])=>`<option value="${k}"${(d.prio||"media")===k?" selected":""}>${l}</option>`).join("")}</select></label><label class="fld">Quero comprar em<input name="target" type="month" value="${esc(d.target)}"></label><label class="fld">Já reservei (R$)<input name="saved" inputmode="decimal" value="${fv(d.saved)}" placeholder="0,00"></label></div>
+  const plan3 = `<div class="f3"><label class="fld">Prioridade<select name="prio">${PRIOS.map(([k,l])=>`<option value="${k}"${(d.prio||"media")===k?" selected":""}>${l}</option>`).join("")}</select></label><label class="fld">Quero comprar em<input name="target" type="month" value="${esc(d.target)}"></label><label class="fld">Já reservei (R$)<input name="saved" inputmode="decimal" value="${fv(d.saved)}" placeholder="0,00"></label></div>`;
+  const photo = `<div class="row" style="margin:14px 0 4px;align-items:center"><div class="prev" id="wprev2">${safeImg(d.img)?`<img alt="" src="${safeImg(d.img)}">`:"foto"}</div>
+      <div class="grow"><label class="pill" style="cursor:pointer;display:inline-block">Trocar foto<input type="file" id="wfile" accept="image/*" style="display:none"></label> <button type="button" class="x" data-act="wimgclear">remover</button><div class="sub" style="margin-top:6px">Ou cole um print agora (Ctrl+V / colar). Fica reduzida para ocupar pouco espaço.</div></div></div>`;
+  const tail = `${cmp ? `<div class="sub" style="margin:10px 2px 8px">Vou pagar:</div>${payHtml(d)}` : ""}
+    <details class="more"><summary>Mais detalhes <span class="sub">prioridade, data e quanto já reservou${cmp?"":", foto"}</span></summary>${plan3}${cmp?"":photo}</details>
     <div class="row" style="margin-top:16px"><button class="p">Salvar</button><button type="button" data-act="wfclose">Cancelar</button></div>`;
   const body = cmp ? `
     <label class="fld">Nome do item<input name="name" value="${esc(d.name)}" placeholder="Placa de vídeo, celular, carro…"></label>
@@ -1251,18 +1305,20 @@ function wishForm(){
     <div class="row between" style="margin:16px 0 6px"><b>Comparação lado a lado</b><span class="sub">atualiza enquanto você digita</span></div>
     <div id="cmpbox">${cmpMatrix(d,null)}</div>
     <div style="height:10px"></div>` : `
-    <div class="row between" style="margin-bottom:10px"><span class="sub">Um produto só, ou compare vários modelos do mesmo item.</span><button type="button" class="sm" data-act="cmpon">Comparar várias opções</button></div>
-    <label class="fld">Link da compra<input name="url" value="${esc(d.url)}" placeholder="Cole o link do produto: foto, nome e preços vêm da loja" autocomplete="off"></label>
+    <label class="fld">Link do produto<input name="url" value="${esc(d.url)}" placeholder="Cole o link da loja (ou escreva o que quer comprar)" autocomplete="off" inputmode="url" enterkeyhint="go"></label>
     <div class="sub fetchst" id="wfetch" aria-live="polite"></div>
-    <div class="f2" style="margin-top:10px"><label class="fld">Nome<input name="name" value="${esc(d.name)}" placeholder="O que é?"></label><label class="fld">Loja<input name="store" value="${esc(d.store)}" placeholder="Amazon, Magalu…"></label></div>
-    <div class="f3" style="margin-top:10px">
-      <label class="fld">À vista (R$)<input name="cash" inputmode="decimal" value="${fv(d.cash)}" placeholder="0,00"></label>
-      <label class="fld">Parcelas (x)<input name="n" inputmode="numeric" value="${d.n||""}" placeholder="10"></label>
-      <label class="fld">Valor da parcela<input name="pv" inputmode="decimal" value="${fv(d.pv)}" placeholder="0,00"></label>
-    </div>
-    <div class="sub" id="wsum" style="margin:8px 2px"></div>
-    <div class="row" style="margin:6px 0 14px;align-items:center"><div class="prev" id="wprev">${safeImg(d.img)?`<img alt="" src="${safeImg(d.img)}">`:"foto"}</div>
-      <div class="grow"><label class="pill" style="cursor:pointer;display:inline-block">Escolher foto<input type="file" id="wfile" accept="image/*" style="display:none"></label> <button type="button" class="x" data-act="wimgclear">remover</button><div class="sub" style="margin-top:6px">Ou cole um print agora (Ctrl+V / colar). Fica reduzida para ocupar pouco espaço.</div></div></div>`;
+    <div class="pcard"><div class="prev" id="wprev">${safeImg(d.img)?`<img alt="" src="${safeImg(d.img)}">`:"foto"}</div>
+      <div class="pbody"><input name="name" class="pname" value="${esc(d.name)}" placeholder="Nome do produto" aria-label="Nome do produto"><input name="store" class="pstore" value="${esc(d.store)}" placeholder="Loja (Amazon, Magalu…)" aria-label="Loja"></div></div>
+    <div class="cmpcta"><button type="button" class="sm" data-act="cmpon">+ Comparar com outro link</button><span class="sub">compare dois ou mais produtos do mesmo item</span></div>
+    <div class="sub" style="margin:16px 2px 8px">Como vai pagar</div>
+    <div id="payarea">${payHtml(d)}</div>
+    <details class="more" id="pricebox"${d.cash?"":" open"}><summary>Editar preços <span class="sub">à vista, parcelas e valor da parcela</span></summary>
+      <div class="f3" style="margin-top:10px">
+        <label class="fld">À vista (R$)<input name="cash" inputmode="decimal" value="${fv(d.cash)}" placeholder="0,00"></label>
+        <label class="fld">Parcelas (x)<input name="n" inputmode="numeric" value="${d.n||""}" placeholder="10"></label>
+        <label class="fld">Valor da parcela<input name="pv" inputmode="decimal" value="${fv(d.pv)}" placeholder="0,00"></label>
+      </div>
+      <div class="sub" id="wsum" style="margin:8px 2px"></div></details>`;
   return `<div class="card" style="margin-bottom:14px"><div class="hd"><h2>${isNew?"Nova meta de compra":"Editar meta"}</h2><button class="x" data-act="wfclose" aria-label="Fechar">×</button></div><form data-form="wish">${body}${tail}</form></div>`;
 }
 let GP = null;
@@ -1352,7 +1408,7 @@ async function takeImage(file, optId){
   const d = await shrinkImage(file); if(!d || !ui.wd) return;
   syncDraft();
   if(optId){ const o = ui.wd.opts.find(x=>x.id===optId); if(o){ o.img = d; o.imgAuto = false; render(); } }
-  else { ui.wd.img = d; ui.wd.imgAuto = false; const p = $("#wprev"); if(p) p.innerHTML = `<img alt="" src="${d}">`; }
+  else { ui.wd.img = d; ui.wd.imgAuto = false; setPrev(d); }
 }
 const STORES = [["amazon","Amazon"],["mercadolivre","Mercado Livre"],["mercadolibre","Mercado Livre"],["magazineluiza","Magalu"],["magalu","Magalu"],["shopee","Shopee"],["americanas","Americanas"],["kabum","KaBuM!"],["casasbahia","Casas Bahia"],["pontofrio","Ponto"],["aliexpress","AliExpress"],["shein","Shein"],["nike","Nike"],["adidas","Adidas"],["fastshop","Fast Shop"],["carrefour","Carrefour"],["leroymerlin","Leroy Merlin"],["zara","Zara"],["renner","Renner"],["netshoes","Netshoes"],["centauro","Centauro"]];
 function guessFromUrl(u){
@@ -1395,12 +1451,12 @@ function clearAuto(key){
   const scope = key==="main" ? document.querySelector('form[data-form="wish"]') : document.querySelector(`[data-optbox="${key}"]`); if(!scope || !ui.wd) return;
   const sel = key==="main" ? ["cash","n","pv"].map(k=>`[name="${k}"]`) : ["cash","n","pv"].map(k=>`[data-k="${k}"]`);
   scope.querySelectorAll(sel.join(",")).forEach(el=>{ if(el.dataset.auto==="1"){ el.value = ""; el.dataset.auto = "0"; } });
-  if(key==="main"){ if(ui.wd.imgAuto){ ui.wd.img = ""; ui.wd.imgAuto = false; const p = $("#wprev"); if(p) p.textContent = "foto"; } updateWishSum(); }
+  if(key==="main"){ if(ui.wd.imgAuto){ ui.wd.img = ""; ui.wd.imgAuto = false; setPrev(""); } ui.wd.plans = []; refreshPay(); }
   else { syncDraft(); const o = ui.wd.opts.find(x=>x.id===key); if(o && o.imgAuto){ o.img = ""; o.imgAuto = false; const p = scope.querySelector(".prev"); if(p) p.textContent = "foto"; } updateCmp(); }
 }
 function previewLink(key, url, apply, statusEl){
   clearTimeout(fetchTimers[key]);
-  const B = window.RotinoBackend, href = safeUrl(url);
+  const B = window.RotinoBackend, href = isLink(url) ? safeUrl(url) : null;
   if(!href || !B || !B.preview || !cloudOn()){ if(statusEl && !href) statusEl.textContent = ""; return; }
   const last = lastFetched(); if(last[key] === href) return;
   fetchTimers[key] = setTimeout(async ()=>{
@@ -1424,8 +1480,9 @@ function applyPreviewMain(r){
   if(fillAuto(f.elements["name"], r.name)) got.push("nome");
   if(fillAuto(f.elements["cash"], r.cash ? fv(r.cash) : "")) got.push("preço à vista");
   if(r.n && r.pv){ const a = fillAuto(f.elements["n"], String(r.n)), b = fillAuto(f.elements["pv"], fv(r.pv)); if(a||b) got.push(`${r.n}× ${brl(r.pv)}`); }
-  const img = safeImg(r.image); if(img && (!ui.wd.img || ui.wd.imgAuto)){ ui.wd.img = img; ui.wd.imgAuto = true; const p = $("#wprev"); if(p) p.innerHTML = `<img alt="" src="${img}">`; got.unshift("foto"); }
-  updateWishSum(); return got;
+  const img = safeImg(r.image); if(img && (!ui.wd.img || ui.wd.imgAuto)){ ui.wd.img = img; ui.wd.imgAuto = true; setPrev(img); got.unshift("foto"); }
+  const pl = normPlans(r.plans); if(pl.length){ ui.wd.plans = pl; got.push(pl.length+" opções de parcela"); }
+  refreshPay(); return got;
 }
 function applyPreviewOpt(id){ return r => {
   const box = document.querySelector(`[data-optbox="${id}"]`); if(!box || !ui.wd) return [];
@@ -1568,11 +1625,11 @@ document.addEventListener("click", e=>{
   if(a==="wfnew"){ ui.wf="new"; ui.wd=newDraft(); render(); window.scrollTo(0,0); setTimeout(updateWishSum,0); }
   if(a==="wfedit"){ const w = S.fin.wishes.find(x=>x.id===t.dataset.id); if(w){ ui.wf=w.id; ui.wd=cloneWish(w); render(); window.scrollTo(0,0); setTimeout(updateWishSum,0); } }
   if(a==="wfclose"){ ui.wf=null; ui.wd=null; render(); }
-  if(a==="wimgclear"){ if(ui.wd) ui.wd.img=""; const p=$("#wprev"); if(p) p.textContent="foto"; }
+  if(a==="wimgclear"){ if(ui.wd) ui.wd.img=""; setPrev(""); }
   if(a==="cmpon"){ syncDraft(); const d = ui.wd;
     if(!d.opts.length){ const first = normOpt({id:uid(), name:d.url.trim()?d.name:"", url:d.url, store:d.store, img:d.img, cash:d.cash, n:d.n, pv:d.pv});
-      if(d.url.trim()) d.name = ""; d.opts.push(first, normOpt({id:uid()})); d.url=""; d.store=""; d.img=""; d.cash=0; d.n=0; d.pv=0; }
-    render(); }
+      if(d.url.trim()) d.name = ""; d.opts.push(first, normOpt({id:uid()})); d.url=""; d.store=""; d.img=""; d.cash=0; d.n=0; d.pv=0; d.plans=[]; }
+    render(); const ul = document.querySelectorAll('[data-k="url"]'); const nu = ul[ul.length-1]; if(nu) nu.focus({preventScroll:false}); }
   if(a==="optadd"){ syncDraft(); if(ui.wd.opts.length>=MAXOPT){ toast("Máximo de "+MAXOPT+" produtos por comparação"); return; } const no = normOpt({id:uid()}); ui.wd.opts.push(no); ui.newOpt = no.id; render();
     const nb = document.querySelector('[data-optbox="'+no.id+'"]'); if(nb){ nb.classList.add("born"); const inp = nb.querySelector('input[data-k="name"]'); if(inp) inp.focus({preventScroll:true}); nb.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); } }
   if(a==="critadd"){ syncDraft(); const inp = $("#critin"); const v = (t.dataset.crit || (inp?inp.value:"")).trim().slice(0,30); if(v){ ui.wd.crit = normCrit([...(ui.wd.crit||[]), v]); } render(); const i2 = $("#critin"); if(i2 && !t.dataset.crit) i2.focus(); }
@@ -1605,8 +1662,11 @@ document.addEventListener("submit", e=>{
     syncDraft(); const d = ui.wd; if(!d) return; const now = mkey(new Date());
     const opts = dedupePick(d.opts.map(o=>{ const g = o.url.trim() ? guessFromUrl(o.url) : null; return normOpt(Object.assign({}, o, {name:o.name.trim() || (g&&g.name) || "", store:o.store || (g?g.store:"")})); })
       .filter(o=>o.name || o.cash || (o.n&&o.pv) || o.url.trim()));
-    const single = !opts.length, url = (d.url||"").trim(), g = url ? guessFromUrl(url) : null;
-    const data = { name:(d.name||"").trim() || (single ? ((g&&g.name) || (g&&g.store) || "Compra sem nome") : "Comparação"),
+    const single = !opts.length; let url = (d.url||"").trim();
+    const typed = url && !isLink(url) ? url : ""; if(typed) url = ""; // escreveu um nome no campo do link: vira o nome da meta
+    const g = url ? guessFromUrl(url) : null;
+    const data = { name:(d.name||"").trim() || (single ? (typed.slice(0,80) || (g&&g.name) || (g&&g.store) || "Compra sem nome") : "Comparação"),
+      plans: single ? normPlans(d.plans) : [],
       url: single?url:"", store: single?((d.store||"").trim() || (g?g.store:"")):"", cash: single?d.cash:0, n: single?d.n:0, pv: single?d.pv:0,
       crit: single?[]:normCrit(d.crit), mode: d.mode==="parcelado" ? "parcelado" : "avista", prio:["alta","media","baixa"].includes(d.prio)?d.prio:"media", target:d.target||"", saved:d.saved||0, img: single?safeImg(d.img):"", opts };
     if(data.mode==="parcelado" && !(single ? (data.n&&data.pv) : opts.some(o=>o.n&&o.pv))) data.mode = "avista";
@@ -1630,6 +1690,7 @@ document.addEventListener("input", e=>{ if(e.target && e.target.id==="pf-name") 
 document.addEventListener("change", e=>{
   const t = e.target;
   if(t.id==="pf-name"){ setProfName(t.value); return; }
+  if(t.name==="mode" && t.dataset && t.dataset.plan){ const f = t.closest("form"), [n,pv] = t.dataset.plan.split("|"); if(f && f.elements["n"]){ f.elements["n"].value = n; f.elements["pv"].value = fv(+pv); f.elements["n"].dataset.auto = f.elements["pv"].dataset.auto = "0"; if(ui.wd){ ui.wd.n = +n; ui.wd.pv = +pv; ui.wd.mode = "parcelado"; } updateWishSum(); } return; }
   if(t.id==="ah-file" && t.files && t.files[0]){ const f = t.files[0]; t.value = ""; const st = () => $("#ah-st");
     if(/\.zip$/i.test(f.name)){ if(st()) st().textContent = "Esse é o arquivo compactado. Descompacte e escolha o export.xml."; return; }
     if(st()) st().textContent = "Lendo o arquivo… 0%";
@@ -1662,7 +1723,8 @@ document.addEventListener("input", e=>{
     if(["name","cash","n","pv"].includes(t.dataset.k)) t.dataset.auto = "0";
     updateCmp(); return;
   }
-  if(t.name==="url"){ const g = guessFromUrl(t.value); if(g){ if(!f.store.value.trim() || f.store.dataset.auto==="1"){ f.store.value = g.store; f.store.dataset.auto="1"; } if(g.name && (!f.name.value.trim() || f.name.dataset.auto==="1")){ f.name.value = g.name; f.name.dataset.auto="1"; } }
+  if(t.name==="url" && t.value.trim() && !isLink(t.value)){ if(!f.name.value.trim() || f.name.dataset.auto==="1"){ f.name.value = t.value.trim().slice(0,80); f.name.dataset.auto = "1"; } }
+  if(t.name==="url" && isLink(t.value)){ const g = guessFromUrl(t.value); if(g){ if(!f.store.value.trim() || f.store.dataset.auto==="1"){ f.store.value = g.store; f.store.dataset.auto="1"; } if(g.name && (!f.name.value.trim() || f.name.dataset.auto==="1")){ f.name.value = g.name; f.name.dataset.auto="1"; } }
     previewLink("main", t.value, applyPreviewMain, $("#wfetch")); }
   if(["store","name","cash","n","pv"].includes(t.name)) t.dataset.auto="0";
   if(["cash","n","pv"].includes(t.name)) updateWishSum();

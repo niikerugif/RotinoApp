@@ -133,9 +133,16 @@ function installments(html, cash) {
   for (const m of html.matchAll(/"(?:installmentCount|installments_quantity|maxInstallments)"\s*:\s*(\d+)[^{}]{0,120}?"(?:installmentValue|installment_amount|installmentPrice)"\s*:\s*([\d.]+)/gi)) push(m[1], +m[2]);
   // descarta parcelas que não fecham com o preço (anúncios de outros produtos na página)
   const ok = cands.filter(c => !cash || (c.n * c.pv >= cash * 0.97 && c.n * c.pv <= cash * 1.8));
-  if (!ok.length) return null;
-  ok.sort((a, b) => b.n - a.n || a.pv - b.pv);
-  return ok[0];
+  // uma opção por quantidade de parcelas (a de menor valor total); da menor para a maior
+  const by = new Map();
+  for (const c of ok) { const old = by.get(c.n); if (!old || c.n * c.pv < old.n * old.pv || (c.free && !old.free)) by.set(c.n, c); }
+  const list = [...by.values()].sort((a, b) => a.n - b.n);
+  if (list.length > 8) { // muitas opções: mantém a primeira, a última e as mais espalhadas
+    const keep = new Set([list[0].n, list[list.length - 1].n, ...list.filter(c => c.free).slice(-1).map(c => c.n)]);
+    for (const c of list) { if (keep.size >= 8) break; keep.add(c.n); }
+    return list.filter(c => keep.has(c.n));
+  }
+  return list;
 }
 
 // preço à vista menor que o "de" (Pix, boleto, à vista)
@@ -165,10 +172,14 @@ export async function preview(raw) {
   // preço: dado do produto, metadados, o campo da Amazon ou o itemprop="price"
   const price = offerPrice(p.offers) || prods.map(x => offerPrice(x.offers)).find(Boolean) ||
     money(m["product:price:amount"] || m["og:price:amount"] || m["price"]) ||
-    money(+pick(/"priceAmount"\s*:\s*([\d.]+)/)) || money(pick(/itemprop="price"[^>]*content="([\d.,]+)"/i));
+    money(+pick(/"priceAmount"\s*:\s*([\d.]+)/)) || money(pick(/itemprop="price"[^>]*content="([\d.,]+)"/i)) ||
+    // Amazon: o "preço a pagar" (o HTML varia de uma resposta para outra, então há mais de um caminho)
+    money(pick(/apex-pricetopay-value[\s\S]{0,400}?a-offscreen">\s*R\$\s*([\d.,]+)</)) ||
+    money(pick(/class="a-price[^"]*"[^>]*>\s*<span class="a-offscreen">\s*R\$\s*([\d.,]+)</));
   const deal = cashDeal(html, price);
   const cash = deal || price;
-  const inst = price ? installments(html, price) : null; // sem preço não dá para conferir as parcelas
+  const plans = price ? installments(html, price) : []; // sem preço não dá para conferir as parcelas
+  const inst = plans.length ? plans[plans.length - 1] : null; // a de mais parcelas serve de padrão
   const store = decode(m["og:site_name"] || "").slice(0, 60);
   // página de verificação anti-robô: não tem nada útil
   const captcha = /captcha|robot check|are you a human|verifique que você é humano/i.test(html.slice(0, 20000)) && !price;
@@ -176,6 +187,7 @@ export async function preview(raw) {
     ok: !captcha && !!(name || image || cash),
     reason: captcha ? "blocked" : undefined,
     name: captcha ? "" : name, image: captcha ? "" : image, store,
-    cash: captcha ? 0 : cash, n: inst ? inst.n : 0, pv: inst ? inst.pv : 0, free: inst ? inst.free : false
+    cash: captcha ? 0 : cash, n: inst ? inst.n : 0, pv: inst ? inst.pv : 0, free: inst ? inst.free : false,
+    plans: captcha ? [] : plans.map(c => ({ n: c.n, pv: c.pv, free: !!c.free }))
   };
 }

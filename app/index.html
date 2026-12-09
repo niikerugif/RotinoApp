@@ -339,6 +339,23 @@ select.catsel{min-height:32px;padding:4px 10px;border-radius:12px}
 .swt:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .avt{display:inline-grid!important;place-items:center;line-height:1;text-align:center;aspect-ratio:1;max-width:none!important;overflow:hidden}
 #tabs.tabs button .avt{display:inline-grid!important;max-width:none!important;opacity:1!important;flex:none}
+.avt.ph{padding:0;box-sizing:border-box;background:var(--tile);transition:border-color .2s}
+.avt.ph img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
+.swt.s{width:28px;height:28px}
+.pop-col .row{gap:4px!important;flex-wrap:nowrap!important}
+.pop-col{padding:10px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.pop-lb{font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:8px}
+button.sm.pers{min-height:40px;padding:8px 18px;font-weight:700;gap:8px;background:var(--selecao);color:var(--sobre-selecao);border-color:var(--selecao);box-shadow:0 6px 18px var(--sombra)}
+button.sm.pers:hover{filter:brightness(1.06)}
+@media (max-width:860px){
+  header{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start}
+  #head{display:contents}
+  #head .mbrand{grid-column:1/-1}
+  #head h1{grid-column:1;grid-row:2}
+  #head .sub{grid-column:1;grid-row:3}
+  .hr{grid-column:2;grid-row:2/4;align-self:center}
+  #head .insight{grid-column:1/-1;width:auto;max-width:none}
+}
 
 .adder{margin-top:4px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--tile)}
 .lnk{all:unset;cursor:pointer;color:var(--mute);text-decoration:underline;text-underline-offset:3px;font-size:13px;min-height:44px;display:inline-flex;align-items:center}
@@ -1026,7 +1043,7 @@ function render(){
   let cw = $("#cmpwrap");
   if(ui.cmpView && ui.tab==="compras" && S.fin.wishes.some(x=>x.id===ui.cmpView)){ const had = !!cw; if(!cw){ cw = document.createElement("div"); cw.id = "cmpwrap"; document.body.appendChild(cw); } const st0 = had && cw.querySelector(".cmw") ? cw.querySelector(".cmw").scrollLeft : 0; cw.innerHTML = cmpSheet(); const sh2 = cw.querySelector(".sheet"); if(had){ sh2.classList.add("still"); const m2 = cw.querySelector(".cmw"); if(m2) m2.scrollLeft = st0; } }
   else { if(cw) cw.remove(); ui.cmpView = null; }
-  document.querySelectorAll(".pbtn").forEach(b=>{ b.innerHTML = avatar(28); });
+  document.querySelectorAll(".pbtn").forEach(b=>{ b.innerHTML = avatar(36); });
   if(ui.tab==="home"||ui.tab==="care") masonryInit();
 }
 
@@ -1594,6 +1611,7 @@ const IC = {
   target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
   card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',
   rings:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',
+  brush:'<path d="M20.5 3.5l-9.2 9.2"/><path d="M12.8 11.2l-2-2"/><path d="M9.6 11.3c-2.5-.5-4.9 1.1-4.9 3.6 0 1.4-.7 2.6-1.9 3.3 3.8 1.5 8.5-.3 8.5-4.2"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 6.5l2.6 1.5M17.2 16l2.6 1.5M4.2 17.5l2.6-1.5M17.2 8l2.6-1.5"/>',
   grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
   expand:'<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>',
@@ -1851,7 +1869,7 @@ function widgetsHtml(page){
 }
 function wBar(page, lead){
   const edit = ui.edit===page;
-  if(!edit) return `<div class="row between" style="margin-bottom:16px;align-items:center"><div class="row">${lead||""}</div><button class="sm" data-act="wdedit">${icon("gear",16)} Personalizar</button></div>`;
+  if(!edit) return `<div class="row between" style="margin-bottom:16px;align-items:center"><div class="row">${lead||""}</div><button class="sm pers" data-act="wdedit">${icon("brush",20,"currentColor",2.2)} Personalizar</button></div>`;
   return `<div class="wbar"><div class="sub" style="flex:1 1 240px">Arraste pelo ícone de pontos para reordenar. Use as setas para trocar o tamanho e o X para remover.</div>
     <div class="row"><button class="sm" data-act="wdopen">${icon("plus",16)} Adicionar</button><button class="sm" data-act="wdreset">Restaurar padrão</button><button class="p sm" data-act="wdedit">Concluir</button></div></div>`;
 }
@@ -1890,12 +1908,17 @@ const AVC = [["creme","Creme",""],["verde","Verde","#4fe3a0"],["azul","Azul","#6
 const avStyle = () => { const c = AVC.find(x=>x[0]===((S.profile||{}).color)); return c && c[2] ? `background:${c[2]};color:#0b0b0b;` : ""; };
 const pname = () => (S.profile && S.profile.name) || "";
 const gpic = () => { const p = window.RotinoCloud && RotinoCloud.user && RotinoCloud.user.picture; return p && /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//i.test(p) ? p : ""; };
-const avatar = (sz) => { const n = pname(), pic = gpic(); const inner = pic ? `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">` : (n ? esc(n.trim().charAt(0).toUpperCase()) : USER_SVG); return `<span class="avt" style="${avStyle()}width:${sz}px;height:${sz}px;font-size:${Math.round(sz*0.42)}px${pic ? ";overflow:hidden;padding:0" : ""}">${inner}</span>`; };
+const ringOf = () => { const c = AVC.find(x=>x[0]===((S.profile||{}).color)); return c && c[2] ? c[2] : "var(--selecao)"; };
+/* Com foto do Google: a foto fica inteira e a cor escolhida vira a borda. Sem foto: a cor é o fundo, como antes. */
+const avatar = (sz) => { const n = pname(), pic = gpic();
+  if(pic) return `<span class="avt ph" data-pic="1" style="width:${sz}px;height:${sz}px;border:${sz<36?2:3}px solid ${ringOf()}"><img src="${esc(pic)}" alt="" referrerpolicy="no-referrer"></span>`;
+  return `<span class="avt" style="${avStyle()}width:${sz}px;height:${sz}px;font-size:${Math.round(sz*0.42)}px">${n ? esc(n.trim().charAt(0).toUpperCase()) : USER_SVG}</span>`; };
 const GEAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`;
 const EXIT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>`;
 function paintProfile(){
   const n = pname(), c = (S.profile||{}).color || "creme", def = AVC.find(x=>x[0]===c);
   document.querySelectorAll(".avt").forEach(e=>{
+    if(e.dataset.pic){ e.style.borderColor = ringOf(); return; }
     e.style.background = def && def[2] ? def[2] : ""; e.style.color = def && def[2] ? "#0b0b0b" : "";
     const want = n ? n.trim().charAt(0).toUpperCase() : "";
     if(want){ if(e.textContent !== want){ e.textContent = want; } } else if(e.querySelector("svg")===null){ e.innerHTML = USER_SVG; }
@@ -1910,7 +1933,8 @@ function popHtml(){
   const pos = mob ? `top:${Math.round((P.b||56)+8)}px;right:12px` : `left:${Math.round((P.r||240)+10)}px;bottom:${Math.max(12,Math.round(innerHeight-(P.b||innerHeight-12)))}px`;
   return `<button class="scrim clear" data-act="profclose" aria-label="Fechar"></button>
   <div class="pop" role="menu" aria-label="Perfil" style="${pos}">
-    <div class="pop-hd">${avatar(40)}<div class="pop-id"><b>${esc(pname()||"Seu perfil")}</b><div class="sub">${cl?esc(cl.email):"Dados neste navegador"}</div></div></div>
+    <div class="pop-hd">${avatar(52)}<div class="pop-id"><b>${esc(pname()||(cl&&cl.name)||"Seu perfil")}</b><div class="sub">${cl?esc(cl.email):"Dados neste navegador"}</div></div></div>
+    <div class="pop-col"><div class="pop-lb">${gpic()?"Cor da borda da foto":"Cor do perfil"}</div><div class="row" style="gap:6px;flex-wrap:wrap" role="radiogroup" aria-label="Cor do perfil">${AVC.map(([k,n,c])=>`<button type="button" class="swt s ${((S.profile||{}).color||"creme")===k?"on":""}" role="radio" aria-checked="${((S.profile||{}).color||"creme")===k}" aria-label="${n}" title="${n}" data-act="profcolor" data-c="${k}" style="background:${c||"var(--selecao)"}"></button>`).join("")}</div></div>
     <button class="pop-it" role="menuitem" data-act="profcfg">${GEAR}<span>Configurações</span></button>
     <button class="pop-it out" role="menuitem" data-act="signout">${EXIT}<span>Sair</span></button>
   </div>`;
@@ -1919,7 +1943,7 @@ function profHtml(){
   return `<button class="scrim" data-act="profclose" aria-label="Fechar"></button><div class="sheet" role="dialog" aria-modal="true" aria-label="Configurações">
     <div class="hd"><h2>Configurações</h2><button class="iconbtn" data-act="profclose" aria-label="Fechar">${icon("close",18,"currentColor",2)}</button></div>
     <div class="row" style="flex-wrap:nowrap;gap:14px;margin:4px 0 16px">${avatar(56)}<label class="fld grow" style="margin:0">Como quer ser chamado<input id="pf-name" value="${esc(pname())}" placeholder="Seu nome" maxlength="40" autocomplete="given-name"></label></div>
-    <div class="item" style="flex-wrap:wrap"><div class="t" style="flex:1 1 100%"><b>Cor do perfil</b></div><div class="row" style="gap:8px;flex-wrap:wrap" role="radiogroup" aria-label="Cor do perfil">${AVC.map(([k,n,c])=>`<button type="button" class="swt ${((S.profile||{}).color||"creme")===k?"on":""}" role="radio" aria-checked="${((S.profile||{}).color||"creme")===k}" aria-label="${n}" title="${n}" data-act="profcolor" data-c="${k}" style="background:${c||"var(--selecao)"}"></button>`).join("")}</div></div>
+    <div class="item" style="flex-wrap:wrap"><div class="t" style="flex:1 1 100%"><b>${gpic()?"Cor da borda da foto":"Cor do perfil"}</b></div><div class="row" style="gap:8px;flex-wrap:wrap" role="radiogroup" aria-label="Cor do perfil">${AVC.map(([k,n,c])=>`<button type="button" class="swt ${((S.profile||{}).color||"creme")===k?"on":""}" role="radio" aria-checked="${((S.profile||{}).color||"creme")===k}" aria-label="${n}" title="${n}" data-act="profcolor" data-c="${k}" style="background:${c||"var(--selecao)"}"></button>`).join("")}</div></div>
     <div class="item"><div class="t"><b>Salvamento</b><div class="sub"><span id="st">${esc(statusTxt)}</span></div></div></div>
     <div class="item"><div class="t"><b>Tema</b><div class="sub" id="pf-theme">${ui.theme==="light"?"Claro":"Escuro"}</div></div><button class="sm" data-act="theme">Alternar</button></div>
     <div class="item" style="flex-wrap:wrap"><div class="t"><b>Importar do Apple Saúde</b><div class="sub" id="ah-st">Peso, passos, sono e treinos do último ano. No iPhone: Saúde, seu perfil, Exportar todos os dados, descompacte e escolha o arquivo export.xml.</div></div><button class="sm" data-act="ahimp">Escolher XML</button><input type="file" id="ah-file" accept=".xml,text/xml,application/xml" hidden></div>

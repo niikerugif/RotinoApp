@@ -9,7 +9,7 @@
   var B = window.RotinoBackend = { kind: kind, enabled: enabled, caps: { google: true, magic: false, reset: false } };
   if (!enabled) return;
 
-  var userOf = function (u, md) { md = md || {}; return { id: u.id, email: u.email || "", name: md.full_name || md.name || u.name || "" }; };
+  var userOf = function (u, md) { md = md || {}; return { id: u.id, email: u.email || "", name: md.full_name || md.name || u.name || "", picture: u.picture || "" }; };
 
   /* Servidor próprio com login por e-mail e senha e Google (token de ID). */
   var base = String(cfg.apiUrl).replace(/\/+$/, "");

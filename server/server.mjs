@@ -12,7 +12,10 @@ const env = (k, d = "") => process.env[k] ?? d;
 const PORT = +env("PORT", 3000);
 const SECRET = env("AUTH_SECRET");
 const ORIGINS = env("ALLOWED_ORIGINS").split(",").map(s => s.trim()).filter(Boolean); // vazio = mesmo domínio apenas
-const GOOGLE_ID = env("GOOGLE_CLIENT_ID");
+// Client ID do Google: da variável GOOGLE_CLIENT_ID ou, se vazia, do googleClientId de assets/config.js (é público).
+const GOOGLE_ID = env("GOOGLE_CLIENT_ID") || (() => {
+  try { return /googleClientId:\s*"([^"]+)"/.exec(fs.readFileSync(path.join(here, "..", "assets", "config.js"), "utf8"))?.[1] || ""; } catch { return ""; }
+})();
 const SERVE = env("SERVE_STATIC") === "1";
 const MAX_BODY = 5 * 1024 * 1024;
 if (SECRET.length < 32) { console.error("Defina AUTH_SECRET com pelo menos 32 caracteres (ex.: openssl rand -hex 32)."); process.exit(1); }
@@ -46,7 +49,11 @@ function limited(ip, max = 20, win = 15 * 6e4) {
   return a.length > max;
 }
 
-const pub = u => ({ id: u.id, email: u.email, name: u.name || "" });
+// A foto do Google não é guardada: só o endereço dela (um texto curto). O navegador carrega a imagem direto do Google.
+const okPic = s => typeof s === "string" && s.length < 500 && /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//i.test(s);
+const pub = u => ({ id: u.id, email: u.email, name: u.name || "", picture: okPic(u.picture) ? u.picture : "" });
+// Atrás do proxy da hospedagem, o IP real é o último valor de X-Forwarded-For (o que o proxy acrescentou).
+const clientIp = req => String(req.headers["x-forwarded-for"] || "").split(",").map(s => s.trim()).filter(Boolean).pop() || req.socket.remoteAddress || "?";
 const ok = (res, code, obj, h) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store", ...h }); res.end(JSON.stringify(obj)); };
 const fail = (res, code, error, h) => ok(res, code, { error }, h);
 const validEmail = e => typeof e === "string" && e.length <= 254 && /^\S+@\S+\.\S+$/.test(e);
@@ -63,11 +70,11 @@ async function google(idToken) {
   if (!r.ok) throw Object.assign(new Error("invalid google token"), { status: 401 });
   const j = await r.json();
   if (j.aud !== GOOGLE_ID || String(j.email_verified) !== "true" || !j.email) throw Object.assign(new Error("invalid google token"), { status: 401 });
-  return { email: String(j.email).toLowerCase(), name: j.name || "" };
+  return { email: String(j.email).toLowerCase(), name: j.name || "", picture: okPic(j.picture) ? j.picture : "" };
 }
 
 async function api(req, res, url, cors) {
-  const ip = req.socket.remoteAddress || "?", p = url.pathname.replace(/^\/api/, "");
+  const ip = clientIp(req), p = url.pathname.replace(/^\/api/, "");
   try {
     if (req.method === "GET" && p === "/health") return ok(res, 200, { ok: true }, cors);
     if (req.method === "POST" && p.startsWith("/auth/")) {
@@ -91,7 +98,8 @@ async function api(req, res, url, cors) {
       if (p === "/auth/google") {
         const g = await google(String(b.idToken || ""));
         let u = await store.getUserByEmail(g.email);
-        if (!u) u = await store.createUser({ id: crypto.randomUUID(), email: g.email, name: g.name, hash: null });
+        if (!u) u = await store.createUser({ id: crypto.randomUUID(), email: g.email, name: g.name, hash: null, picture: g.picture });
+        else if (g.picture && g.picture !== u.picture && store.updateUser) u = (await store.updateUser(u.id, { picture: g.picture })) || u;
         return ok(res, 200, { token: sign({ sub: u.id }), user: pub(u) }, cors);
       }
       return fail(res, 404, "not found", cors);

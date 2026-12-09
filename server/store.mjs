@@ -23,6 +23,7 @@ function fileStore(file) {
     async getUserByEmail(email) { return Object.values(db.users).find(u => u.email === email) || null; },
     async getUserById(id) { return db.users[id] || null; },
     async createUser(u) { db.users[u.id] = u; flush(); return u; },
+    async updateUser(id, f) { const u = db.users[id]; if (!u) return null; if (f.name != null) u.name = f.name; if (f.picture != null) u.picture = f.picture; flush(); return u; },
     async getData(id) { return db.data[id] || null; },
     async putData(id, data) { const row = { data, updated_at: new Date().toISOString() }; db.data[id] = row; flush(); return row; }
   };
@@ -33,17 +34,20 @@ async function sqliteStore(file) {
   const db = new DatabaseSync(file);
   db.exec(`create table if not exists users (id text primary key, email text unique not null, name text, hash text);
            create table if not exists rotino_data (user_id text primary key references users(id) on delete cascade, data text not null, updated_at text not null);`);
+  try { db.exec("alter table users add column picture text"); } catch {}
   const q = {
     byEmail: db.prepare("select * from users where email = ?"),
     byId: db.prepare("select * from users where id = ?"),
-    ins: db.prepare("insert into users (id,email,name,hash) values (?,?,?,?)"),
+    ins: db.prepare("insert into users (id,email,name,hash,picture) values (?,?,?,?,?)"),
+    upd: db.prepare("update users set name = coalesce(?, name), picture = coalesce(?, picture) where id = ?"),
     get: db.prepare("select data, updated_at from rotino_data where user_id = ?"),
     put: db.prepare("insert into rotino_data (user_id,data,updated_at) values (?,?,?) on conflict(user_id) do update set data=excluded.data, updated_at=excluded.updated_at")
   };
   return {
     async getUserByEmail(e) { return q.byEmail.get(e) || null; },
     async getUserById(id) { return q.byId.get(id) || null; },
-    async createUser(u) { q.ins.run(u.id, u.email, u.name || "", u.hash || null); return u; },
+    async createUser(u) { q.ins.run(u.id, u.email, u.name || "", u.hash || null, u.picture || null); return u; },
+    async updateUser(id, f) { q.upd.run(f.name ?? null, f.picture ?? null, id); return q.byId.get(id) || null; },
     async getData(id) { const r = q.get.get(id); return r ? { data: JSON.parse(r.data), updated_at: r.updated_at } : null; },
     async putData(id, data) { const at = new Date().toISOString(); q.put.run(id, JSON.stringify(data), at); return { data, updated_at: at }; }
   };

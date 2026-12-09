@@ -6,6 +6,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { createStore } from "./store.mjs";
+import { preview } from "./preview.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const env = (k, d = "") => process.env[k] ?? d;
@@ -109,6 +110,11 @@ async function api(req, res, url, cors) {
     const u = t && await store.getUserById(t.sub);
     if (!u) return fail(res, 401, "unauthorized", cors);
     if (req.method === "GET" && p === "/me") return ok(res, 200, { user: pub(u) }, cors);
+    // lê o link de um produto (metas de compra): nome, foto, preço à vista e parcelas
+    if (req.method === "GET" && p === "/preview") {
+      if (limited("pv:" + u.id, 40, 10 * 6e4)) return fail(res, 429, "too many requests", cors);
+      return ok(res, 200, await preview(url.searchParams.get("url")), cors);
+    }
     if (req.method === "GET" && p === "/data") { const r = await store.getData(u.id); return ok(res, 200, r || { data: null }, cors); }
     if (req.method === "PUT" && p === "/data") {
       const b = await body(req);

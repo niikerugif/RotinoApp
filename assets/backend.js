@@ -58,6 +58,8 @@
   B.onRecovery = function () {};
   B.updatePassword = function () { return Promise.reject(new Error("unsupported")); };
   B.signOut = function () { setTok(""); return Promise.resolve(); };
+  /* lê o link de um produto no servidor: {ok, name, image, cash, n, pv} */
+  B.preview = function (url) { return call("GET", "/preview?url=" + encodeURIComponent(url)); };
   B.load = function () { return call("GET", "/data").then(function (j) { return j.data ? { data: j.data, updated_at: j.updated_at } : null; }); };
   B.save = function (obj) { return call("PUT", "/data", { data: obj }).then(function () {}); };
 })();

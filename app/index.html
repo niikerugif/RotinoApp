@@ -8,7 +8,7 @@ try{var rz=localStorage.getItem("rotino-zoom");if((rz==="0.9"||rz==="0.82")&&(sc
 <meta name="color-scheme" content="dark light">
 
 <title>Rotino</title>
-<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rotino"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#080808">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rotino"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#080808"><meta name="referrer" content="no-referrer">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <script src="/assets/config.js"></script>
 <script src="/assets/backend.js"></script>
@@ -357,6 +357,19 @@ button.sm.pers:hover{filter:brightness(1.06)}
 .segc button.on{background:var(--selecao);color:var(--sobre-selecao)}
 .segc button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 button.sm.out{color:var(--red);border-color:var(--line)}
+.paych{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+@media (max-width:480px){.paych{grid-template-columns:1fr}}
+.payopt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line2);border-radius:16px;cursor:pointer;transition:border-color .2s,background .2s}
+.payopt:has(input:checked){border-color:var(--green);background:var(--tile)}
+.payopt input[type=radio]{margin-top:3px;accent-color:var(--green);flex:none}
+.payopt .pt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.payopt .pt .sub b{font-weight:700}
+.fetchst{display:block;min-height:0;margin:6px 2px 0;font-size:12.5px}
+.fetchst:empty{display:none}
+.fetchst.busy::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border:2px solid var(--line2);border-top-color:var(--green);border-radius:50%;vertical-align:-1px;animation:fspin .8s linear infinite}
+@keyframes fspin{to{transform:rotate(360deg)}}
+.fetchst.ok{color:var(--green)}
+.fetchst.warn{color:var(--amber,#d9a521)}
 a.sm.btnlink{display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
 @media (max-width:860px){
   header{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start}
@@ -546,7 +559,8 @@ const dayLong = k => { const s = parseD(k).toLocaleDateString("pt-BR",{weekday:"
 const monthsUntil = (target, from) => { const [y1,m1]=from.split("-").map(Number), [y2,m2]=target.split("-").map(Number); return Math.max(1,(y2-y1)*12+(m2-m1)); };
 const monthsBetween = (a,b) => { const [y1,m1]=a.split("-").map(Number), [y2,m2]=b.split("-").map(Number); return (y2-y1)*12+(m2-m1); };
 const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
-const safeImg = s => typeof s==="string" && /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s) ? s : "";
+/* foto: enviada pela pessoa (guardada reduzida) ou o endereço da foto na loja (só o link, sem ocupar o banco) */
+const safeImg = s => typeof s==="string" && (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s) || (s.length < 1000 && /^https:\/\/[^\s"'<>\\]+$/i.test(s))) ? s : "";
 const safeUrl = u => { try{ const x = new URL(/^https?:\/\//i.test(u)?u:"https://"+u); return /^https?:$/.test(x.protocol)?x.href:""; }catch(e){ return ""; } };
 const norm = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const ruleKey = d => norm(d).replace(/[^a-z ]+/g," ").split(/\s+/).filter(w=>w.length>=2).slice(0,2).join(" ");
@@ -667,7 +681,7 @@ const priceOf = w => {
   return w.mode==="parcelado" && w.n && w.pv ? w.n*w.pv : (w.cash || (w.n&&w.pv ? w.n*w.pv : 0));
 };
 const instPv = w => (w.opts && w.opts.length) ? ((pickedOpt(w) || cheapestOpt(w) || {}).pv || 0) : (w.pv || 0);
-const fv = n => n ? String(n).replace(".",",") : "";
+const fv = n => n ? (Number.isInteger(+n) ? String(n) : (+n).toFixed(2)).replace(".",",") : "";
 const newDraft = () => ({name:"",url:"",store:"",cash:0,n:0,pv:0,mode:"avista",target:"",saved:0,prio:"media",img:"",opts:[],crit:[]});
 const cloneWish = w => { const d = JSON.parse(JSON.stringify(w)); d.opts = (d.opts||[]).map(normOpt); d.crit = normCrit(d.crit); return d; };
 const recKey = n => norm(n).replace(/[^a-z ]/g," ").replace(/\b(compra|pagamento|pag|parcela|parc|debito|credito|em|de|da|do|no|na)\b/g," ").replace(/\s+/g," ").trim().slice(0,14);
@@ -1057,6 +1071,7 @@ function render(){
   else { if(cw) cw.remove(); ui.cmpView = null; }
   document.querySelectorAll(".pbtn").forEach(b=>{ b.innerHTML = avatar(36); });
   if(ui.tab==="home"||ui.tab==="care") masonryInit();
+  updateWishSum(); // preços na escolha à vista/parcelado ao abrir o formulário de meta
 }
 
 /* ---- Fatura & gastos ---- */
@@ -1148,7 +1163,7 @@ function optBox(o, i){
           <label class="fld">Parcelas (x)<input data-o="${id}" data-k="n" inputmode="numeric" value="${o.n||""}" placeholder="10"></label>
           <label class="fld">Parcela (R$)<input data-o="${id}" data-k="pv" inputmode="decimal" value="${fv(o.pv)}" placeholder="0,00"></label>
         </div>
-        <div class="f3"><label class="fld" style="grid-column:span 2">Link<input data-o="${id}" data-k="url" value="${esc(o.url)}" placeholder="Cole o link desta opção" autocomplete="off"></label>
+        <div class="f3"><label class="fld" style="grid-column:span 2">Link<input data-o="${id}" data-k="url" value="${esc(o.url)}" placeholder="Cole o link: foto e preços vêm da loja" autocomplete="off"><span class="sub fetchst" data-ofetch="${id}" aria-live="polite"></span></label>
           <label class="fld">Nota (0 a 10)<input data-o="${id}" data-k="score" inputmode="decimal" value="${fv(o.score)}" placeholder="opcional"></label></div>
         <input data-o="${id}" data-k="note" value="${esc(o.note)}" placeholder="Detalhes (ex.: 12 GB, garantia, cor)" aria-label="Detalhes da opção ${i+1}">
         ${(ui.wd.crit||[]).length?`<div class="f2">${ui.wd.crit.map(c=>`<label class="fld">${esc(c)}<input data-o="${id}" data-k="${esc("a:"+c)}" value="${esc((o.attrs||{})[c]||"")}" placeholder="—"></label>`).join("")}</div>`:""}
@@ -1220,7 +1235,11 @@ function critBox(d){
 function wishForm(){
   const d = ui.wd; if(!d) return "";
   const cmp = d.opts.length > 0, isNew = ui.wf==="new";
-  const tail = `<div class="row" style="margin:6px 0 12px"><span class="sub">Vou pagar:</span><label class="row" style="gap:6px"><input type="radio" name="mode" value="avista" ${d.mode!=="parcelado"?"checked":""}> à vista</label><label class="row" style="gap:6px"><input type="radio" name="mode" value="parcelado" ${d.mode==="parcelado"?"checked":""}> parcelado</label></div>
+  const tail = `<div class="sub" style="margin:6px 2px 8px">Vou pagar:</div>
+    <div class="paych" role="radiogroup" aria-label="Forma de pagamento">
+      <label class="payopt"><input type="radio" name="mode" value="avista" ${d.mode!=="parcelado"?"checked":""}><span class="pt"><b>À vista</b><span class="sub" id="pay-av">${cmp?"preço à vista da opção escolhida":"preencha o preço"}</span></span></label>
+      <label class="payopt"><input type="radio" name="mode" value="parcelado" ${d.mode==="parcelado"?"checked":""}><span class="pt"><b>Parcelado</b><span class="sub" id="pay-pc">${cmp?"total parcelado da opção escolhida":"preencha as parcelas"}</span></span></label>
+    </div>
     <div class="f3"><label class="fld">Prioridade<select name="prio">${PRIOS.map(([k,l])=>`<option value="${k}"${(d.prio||"media")===k?" selected":""}>${l}</option>`).join("")}</select></label><label class="fld">Quero comprar em<input name="target" type="month" value="${esc(d.target)}"></label><label class="fld">Já reservei (R$)<input name="saved" inputmode="decimal" value="${fv(d.saved)}" placeholder="0,00"></label></div>
     <div class="row" style="margin-top:16px"><button class="p">Salvar</button><button type="button" data-act="wfclose">Cancelar</button></div>`;
   const body = cmp ? `
@@ -1233,7 +1252,8 @@ function wishForm(){
     <div id="cmpbox">${cmpMatrix(d,null)}</div>
     <div style="height:10px"></div>` : `
     <div class="row between" style="margin-bottom:10px"><span class="sub">Um produto só, ou compare vários modelos do mesmo item.</span><button type="button" class="sm" data-act="cmpon">Comparar várias opções</button></div>
-    <label class="fld">Link da compra<input name="url" value="${esc(d.url)}" placeholder="Cole o link do produto — loja e nome são preenchidos pelo endereço" autocomplete="off"></label>
+    <label class="fld">Link da compra<input name="url" value="${esc(d.url)}" placeholder="Cole o link do produto: foto, nome e preços vêm da loja" autocomplete="off"></label>
+    <div class="sub fetchst" id="wfetch" aria-live="polite"></div>
     <div class="f2" style="margin-top:10px"><label class="fld">Nome<input name="name" value="${esc(d.name)}" placeholder="O que é?"></label><label class="fld">Loja<input name="store" value="${esc(d.store)}" placeholder="Amazon, Magalu…"></label></div>
     <div class="f3" style="margin-top:10px">
       <label class="fld">À vista (R$)<input name="cash" inputmode="decimal" value="${fv(d.cash)}" placeholder="0,00"></label>
@@ -1331,8 +1351,8 @@ function updateCmp(){ const el = $("#cmpbox"); if(!el || !ui.wd) return; syncDra
 async function takeImage(file, optId){
   const d = await shrinkImage(file); if(!d || !ui.wd) return;
   syncDraft();
-  if(optId){ const o = ui.wd.opts.find(x=>x.id===optId); if(o){ o.img = d; render(); } }
-  else { ui.wd.img = d; const p = $("#wprev"); if(p) p.innerHTML = `<img alt="" src="${d}">`; }
+  if(optId){ const o = ui.wd.opts.find(x=>x.id===optId); if(o){ o.img = d; o.imgAuto = false; render(); } }
+  else { ui.wd.img = d; ui.wd.imgAuto = false; const p = $("#wprev"); if(p) p.innerHTML = `<img alt="" src="${d}">`; }
 }
 const STORES = [["amazon","Amazon"],["mercadolivre","Mercado Livre"],["mercadolibre","Mercado Livre"],["magazineluiza","Magalu"],["magalu","Magalu"],["shopee","Shopee"],["americanas","Americanas"],["kabum","KaBuM!"],["casasbahia","Casas Bahia"],["pontofrio","Ponto"],["aliexpress","AliExpress"],["shein","Shein"],["nike","Nike"],["adidas","Adidas"],["fastshop","Fast Shop"],["carrefour","Carrefour"],["leroymerlin","Leroy Merlin"],["zara","Zara"],["renner","Renner"],["netshoes","Netshoes"],["centauro","Centauro"]];
 function guessFromUrl(u){
@@ -1357,10 +1377,66 @@ function guessFromUrl(u){
 }
 function updateWishSum(){
   const f = document.querySelector('form[data-form="wish"]'), el = $("#wsum"); if(!f||!el||!f.elements["cash"]) return;
-  const cash = num(f.cash.value), n = parseInt(f.n.value)||0, pv = num(f.pv.value);
-  if(n && pv){ const t = n*pv; el.textContent = `Parcelado: ${n}× ${brl(pv)} = ${brl(t)}` + (cash && t>cash ? ` · +${brl(t-cash)} (${((t/cash-1)*100).toFixed(0)}% a mais que à vista)` : ""); }
+  const cash = num(f.cash.value), n = parseInt(f.n.value)||0, pv = num(f.pv.value), t = n*pv;
+  if(n && pv){ el.textContent = `Parcelado: ${n}× ${brl(pv)} = ${brl(t)}` + (cash && t>cash ? ` · +${brl(t-cash)} (${((t/cash-1)*100).toFixed(0)}% a mais que à vista)` : cash && t<=cash ? " · sem juros" : ""); }
   else el.textContent = "";
+  /* escolha de pagamento: mostra o preço de cada forma e quanto o parcelado aumenta */
+  const av = $("#pay-av"), pc = $("#pay-pc");
+  if(av) av.textContent = cash ? brl(cash) : "preencha o preço";
+  if(pc) pc.innerHTML = n && pv ? `${n}× ${brl(pv)} · ${brl(t)}${cash && t>cash ? ` <b class="neg">+${brl(t-cash)} (${((t/cash-1)*100).toFixed(0)}%)</b>` : cash ? ` <b class="pos">sem juros</b>` : ""}` : "preencha as parcelas";
 }
+
+/* ---- leitura do link na loja (servidor) ---- */
+const fetchTimers = {}, fetchMemo = new WeakMap();
+/* último link buscado em cada campo, por formulário aberto (uma meta nova começa do zero) */
+const lastFetched = () => { if(!ui.wd) return {}; let m = fetchMemo.get(ui.wd); if(!m){ m = {}; fetchMemo.set(ui.wd, m); } return m; };
+/* link trocado: apaga o que tinha vindo da loja anterior (o que a pessoa digitou fica) */
+function clearAuto(key){
+  const scope = key==="main" ? document.querySelector('form[data-form="wish"]') : document.querySelector(`[data-optbox="${key}"]`); if(!scope || !ui.wd) return;
+  const sel = key==="main" ? ["cash","n","pv"].map(k=>`[name="${k}"]`) : ["cash","n","pv"].map(k=>`[data-k="${k}"]`);
+  scope.querySelectorAll(sel.join(",")).forEach(el=>{ if(el.dataset.auto==="1"){ el.value = ""; el.dataset.auto = "0"; } });
+  if(key==="main"){ if(ui.wd.imgAuto){ ui.wd.img = ""; ui.wd.imgAuto = false; const p = $("#wprev"); if(p) p.textContent = "foto"; } updateWishSum(); }
+  else { syncDraft(); const o = ui.wd.opts.find(x=>x.id===key); if(o && o.imgAuto){ o.img = ""; o.imgAuto = false; const p = scope.querySelector(".prev"); if(p) p.textContent = "foto"; } updateCmp(); }
+}
+function previewLink(key, url, apply, statusEl){
+  clearTimeout(fetchTimers[key]);
+  const B = window.RotinoBackend, href = safeUrl(url);
+  if(!href || !B || !B.preview || !cloudOn()){ if(statusEl && !href) statusEl.textContent = ""; return; }
+  const last = lastFetched(); if(last[key] === href) return;
+  fetchTimers[key] = setTimeout(async ()=>{
+    if(last[key]) clearAuto(key);
+    last[key] = href;
+    const st = () => statusEl && statusEl.isConnected ? statusEl : (key==="main" ? $("#wfetch") : document.querySelector(`[data-ofetch="${key}"]`));
+    const say = (t, cls) => { const el = st(); if(el){ el.textContent = t; el.className = "sub fetchst" + (cls?" "+cls:""); } };
+    say("Buscando foto e preço na loja…", "busy");
+    let r = null; try{ r = await B.preview(href); }catch(e){ r = null; }
+    if(last[key] !== href || !ui.wd) return; // a pessoa trocou o link (ou fechou) enquanto buscava
+    if(!r || !r.ok){ say(r && r.reason==="blocked" ? "Essa loja não deixa ler os preços automaticamente. Preencha à mão." : "Não deu para ler essa página agora. Preencha à mão.", "warn"); return; }
+    const got = apply(r);
+    say(got.length ? `Preenchido pela loja: ${got.join(", ")}. Confira antes de salvar.` : "A loja não mostrou preço nem foto. Preencha à mão.", got.length ? "ok" : "warn");
+  }, 500);
+}
+/* preenche só campos vazios ou que já tinham sido preenchidos automaticamente */
+const fillAuto = (el, v) => { if(!el || v===undefined || v===null || v==="" || v===0) return false; if(el.value.trim() && el.dataset.auto!=="1") return false; el.value = v; el.dataset.auto = "1"; return true; };
+function applyPreviewMain(r){
+  const f = document.querySelector('form[data-form="wish"]'); if(!f || !ui.wd) return [];
+  const got = [];
+  if(fillAuto(f.elements["name"], r.name)) got.push("nome");
+  if(fillAuto(f.elements["cash"], r.cash ? fv(r.cash) : "")) got.push("preço à vista");
+  if(r.n && r.pv){ const a = fillAuto(f.elements["n"], String(r.n)), b = fillAuto(f.elements["pv"], fv(r.pv)); if(a||b) got.push(`${r.n}× ${brl(r.pv)}`); }
+  const img = safeImg(r.image); if(img && (!ui.wd.img || ui.wd.imgAuto)){ ui.wd.img = img; ui.wd.imgAuto = true; const p = $("#wprev"); if(p) p.innerHTML = `<img alt="" src="${img}">`; got.unshift("foto"); }
+  updateWishSum(); return got;
+}
+function applyPreviewOpt(id){ return r => {
+  const box = document.querySelector(`[data-optbox="${id}"]`); if(!box || !ui.wd) return [];
+  const q = k => box.querySelector(`[data-o="${id}"][data-k="${k}"]`), got = [];
+  if(fillAuto(q("name"), r.name)) got.push("nome");
+  if(fillAuto(q("cash"), r.cash ? fv(r.cash) : "")) got.push("preço à vista");
+  if(r.n && r.pv){ const a = fillAuto(q("n"), String(r.n)), b = fillAuto(q("pv"), fv(r.pv)); if(a||b) got.push(`${r.n}× ${brl(r.pv)}`); }
+  syncDraft();
+  const o = ui.wd.opts.find(x=>x.id===id), img = safeImg(r.image);
+  if(o && img && (!o.img || o.imgAuto)){ o.img = img; o.imgAuto = true; const p = box.querySelector(".prev"); if(p) p.innerHTML = `<img alt="" src="${img}">`; got.unshift("foto"); }
+  updateCmp(); return got; }; }
 
 /* ============ fatura: importação ============ */
 function parseFatura(txt, month, card){
@@ -1581,13 +1657,14 @@ document.addEventListener("input", e=>{
   if(t.id && t.id.startsWith("ob-")){ onbPreview(); return; }
   const f = t.closest && t.closest('form[data-form="wish"]'); if(!f) return;
   if(t.dataset && t.dataset.o){
-    if(t.dataset.k==="url"){ const g = guessFromUrl(t.value), box = t.closest("[data-optbox]"); if(g && box){ const nm = box.querySelector('[data-k="name"]'); if(nm && g.name && (!nm.value.trim() || nm.dataset.auto==="1")){ nm.value = g.name; nm.dataset.auto = "1"; } } }
-    if(t.dataset.k==="name") t.dataset.auto = "0";
+    if(t.dataset.k==="url"){ const g = guessFromUrl(t.value), box = t.closest("[data-optbox]"); if(g && box){ const nm = box.querySelector('[data-k="name"]'); if(nm && g.name && (!nm.value.trim() || nm.dataset.auto==="1")){ nm.value = g.name; nm.dataset.auto = "1"; } }
+      const id = t.dataset.o; previewLink(id, t.value, applyPreviewOpt(id), box && box.querySelector(`[data-ofetch="${id}"]`)); }
+    if(["name","cash","n","pv"].includes(t.dataset.k)) t.dataset.auto = "0";
     updateCmp(); return;
   }
-  if(t.name==="url"){ const g = guessFromUrl(t.value); if(g){ if(!f.store.value.trim() || f.store.dataset.auto==="1"){ f.store.value = g.store; f.store.dataset.auto="1"; } if(g.name && (!f.name.value.trim() || f.name.dataset.auto==="1")){ f.name.value = g.name; f.name.dataset.auto="1"; } } }
-  if(t.name==="store") t.dataset.auto="0";
-  if(t.name==="name") t.dataset.auto="0";
+  if(t.name==="url"){ const g = guessFromUrl(t.value); if(g){ if(!f.store.value.trim() || f.store.dataset.auto==="1"){ f.store.value = g.store; f.store.dataset.auto="1"; } if(g.name && (!f.name.value.trim() || f.name.dataset.auto==="1")){ f.name.value = g.name; f.name.dataset.auto="1"; } }
+    previewLink("main", t.value, applyPreviewMain, $("#wfetch")); }
+  if(["store","name","cash","n","pv"].includes(t.name)) t.dataset.auto="0";
   if(["cash","n","pv"].includes(t.name)) updateWishSum();
 });
 document.addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.id==="critin"){ e.preventDefault(); const b = document.querySelector('[data-act="critadd"]:not([data-crit])'); if(b) b.click(); return; }

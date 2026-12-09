@@ -52,6 +52,7 @@ Se preferir escrever o seu backend em outra linguagem, é só seguir isto. Tudo 
 | `GET /api/me` | | `{user}` ou 401 |
 | `GET /api/data` | | `{data, updated_at}` ou `{data: null}` |
 | `PUT /api/data` | `{data}` | `{updated_at}` |
+| `GET /api/preview?url=...` | | `{ok, name, image, cash, n, pv}`: lê a página de um produto (metas de compra). Só para quem está logado, 40 por 10 minutos |
 
 `user` é `{id, email, name}`. O app guarda o token em `localStorage` (`rotino-token`).
 

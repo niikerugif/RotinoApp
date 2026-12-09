@@ -4,32 +4,36 @@
 
 <p align="center">
   <b>Sua rotina em um só lugar.</b><br>
-  Dinheiro e saúde na mesma tela. Seu app de cuidados do dia a dia.
+  Dinheiro e saúde na mesma tela.
 </p>
 
 <p align="center">
-  <a href="https://www.behance.net/gallery/259706825/Rotino-App-UIUX"><b>Projeto de UI/UX no Behance</b></a>
+  <a href="https://rotino.upbase.page"><b>Abrir o app</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://www.behance.net/gallery/259706825/Rotino-App-UIUX"><b>Ver o projeto no Behance</b></a>
 </p>
 
 <p align="center">
   <img src="docs/inicio-dark.png" alt="Tela inicial do Rotino" width="900">
 </p>
 
-## Por que existe
+## Sobre o projeto
 
-O Rotino mostra numa tela só quanto entrou e saiu no mês, quanto falta para a próxima compra, quanta água você já bebeu e se treinou hoje. Planilha cansa e app de banco não fala de saúde, então o Rotino junta os dois. Ele não pede acesso à conta bancária: você lança o que quer acompanhar.
+O Rotino é um app que fiz para acompanhar a rotina de um jeito simples: quanto gastei no mês, quanto falta para a próxima compra, se bebi água e se treinei hoje. Tudo aparece na mesma tela, porque planilha cansa e app de banco não fala de saúde.
 
-Tudo se ajusta ao seu jeito: os blocos de cada tela, a ordem deles, os contadores, listas, categorias e metas.
+Ele não pede acesso à conta bancária. Você lança o que quer acompanhar, e cada tela se ajusta ao seu jeito: blocos, ordem, contadores, categorias e metas.
 
-## O que dá para fazer
+Cuidei do projeto inteiro, do design (marca, interface e telas) ao código e à publicação.
 
-**Dinheiro.** Lançar gastos e a fatura do mês, separar por categoria (com regras que categorizam sozinhas), acompanhar contas fixas e vencimentos, definir orçamento por categoria, montar reserva de emergência e ver quando uma meta de compra cabe no bolso.
+## O que ele faz
 
-**Comparar produtos.** De 2 a 8 opções lado a lado: preço à vista, parcelado, juros, nota, e critérios que você mesmo cria (garantia, frete, prazo). A tabela destaca a mais barata e o melhor custo-benefício.
+**Dinheiro.** Gastos e fatura do mês, categorias (com regras que classificam sozinhas), contas fixas e vencimentos, orçamento por categoria, reserva de emergência e metas de compra que mostram quando cabem no bolso.
 
-**Saúde.** Água, refeições, treinos, peso e hábitos, com metas diárias e resumo da semana. Dá para importar o `export.xml` do Apple Saúde (peso, passos, sono e treinos).
+**Comparador de produtos.** De 2 a 8 opções lado a lado: preço à vista, parcelado, juros, nota e critérios que você mesmo cria, como garantia, frete e prazo. A tabela marca a mais barata e a de melhor custo-benefício.
 
-**No dia a dia.** Tema claro e escuro, backup em arquivo, login com Google ou e-mail, instalação no celular e no computador como app (PWA), e animações que respeitam a opção de reduzir movimento do sistema.
+**Saúde.** Água, refeições, treinos, peso e hábitos, com metas diárias e resumo da semana. Também importa o `export.xml` do Apple Saúde (peso, passos, sono e treinos).
+
+**No dia a dia.** Tema claro e escuro, backup em arquivo, login com e-mail, instalação no celular e no computador como app (PWA) e animações que respeitam a opção de reduzir movimento do sistema.
 
 ## Telas
 
@@ -54,46 +58,25 @@ Tudo se ajusta ao seu jeito: os blocos de cada tela, a ordem deles, os contadore
   </tr>
 </table>
 
-## Identidade de marca
+## Design
 
-Logo, cores, tipografia e aplicações estão no Behance:
+A identidade e as telas estão no [Behance](https://www.behance.net/gallery/259706825/Rotino-App-UIUX). O símbolo é um círculo aberto com um ponto verde, o texto é em Poppins e o tema escuro é o principal. Cores e escala de texto estão em [`assets/tokens.css`](assets/tokens.css).
 
-> **[COLE AQUI O LINK DO BEHANCE](https://www.behance.net/COLE-O-LINK-AQUI)**
+## Como foi feito
 
-Resumo: Poppins nos textos, tema escuro como principal, e um círculo aberto com um ponto verde como símbolo. As cores e a escala de texto estão em [`assets/tokens.css`](assets/tokens.css).
+- **Front-end:** HTML, CSS e JavaScript puros, sem framework e sem etapa de build.
+- **Servidor:** Node, com cadastro, login e o salvamento dos dados de cada pessoa.
+- **Banco:** Postgres.
+- **Hospedagem:** Upbase, em um container só que entrega o site e a API.
 
-## Rodando
+Rodar localmente: `cp .env.example .env`, defina o `AUTH_SECRET` e rode `node --env-file=.env server/server.mjs`. Os detalhes de publicação estão no [GUIA-DEPLOY.md](GUIA-DEPLOY.md).
 
-É um site estático, sem build e sem framework. Para ver rodando agora:
+## O que ainda não tem
 
-```
-python3 -m http.server 3000
-```
-
-Abra `http://localhost:3000`. Sem backend configurado em assets/config.js, o login fica indisponível.
-
-Para ter contas e sincronizar entre aparelhos, o app usa o servidor da pasta [`server/`](server): Node, login com e-mail e Google, e banco Postgres (ou arquivo/SQLite para testes). A hospedagem é na Upbase, com o `Dockerfile` da raiz.
-
-## Estrutura
-
-```
-index.html            página inicial
-entrar/               login e cadastro
-app/                  o app
-assets/               estilos, scripts, ícones e logos
-  config.js           único arquivo que você edita
-  backend.js          camada que fala com a API própria
-server/               servidor (Node) com store Postgres
-manifest.webmanifest  instalação como app
-sw.js                 funcionamento offline da casca do app
-docs/                 imagens deste README
-```
-
-## Limites
-
-- Sem notificações push. Isso exige um servidor enviando mensagens e fica para uma próxima etapa.
-- Sem integração direta com relógios e pulseiras; a entrada de dados de saúde é manual ou pelo `export.xml` do Apple Saúde.
-- Editar a mesma conta em dois aparelhos ao mesmo tempo grava a última alteração.
+- Notificações push.
+- Integração direta com relógios e pulseiras. Os dados de saúde entram à mão ou pelo `export.xml` do Apple Saúde.
+- Recuperação de senha por e-mail: o servidor ainda não envia e-mails.
+- Se a mesma conta for editada em dois aparelhos ao mesmo tempo, vale a última gravação.
 
 ## Autor
 

@@ -18,7 +18,13 @@
     B.caps = { google: true, magic: true, reset: true };
     var sbP = null;
     var client = function () {
-      return sbP || (sbP = import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm").then(function (m) {
+      return sbP || (sbP = new Promise(function (res, rej) {
+        if (window.supabase && window.supabase.createClient) return res(window.supabase);
+        var s = document.createElement("script"); s.src = "/assets/vendor/supabase.js"; s.async = true;
+        s.onload = function () { res(window.supabase); };
+        s.onerror = function () { sbP = null; rej(new Error("failed to fetch supabase library")); };
+        document.head.appendChild(s);
+      }).then(function (m) {
         return m.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, detectSessionInUrl: true } });
       }));
     };

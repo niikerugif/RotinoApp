@@ -21,7 +21,12 @@ $("#t-up").onclick = () => { mode = "up"; paint(); };
 paint();
 
 const friendly = e => {
-  const m = String((e && e.message) || e || "");
+  console.error("auth:", e);
+  const m = String((e && (e.code || "") + " " + (e.message || e)) || e || "");
+  if (/email_address_invalid|is invalid/i.test(m)) return "Esse e-mail não foi aceito. Confira se está certo.";
+  if (/over_email_send_rate_limit|email rate limit/i.test(m)) return "Muitos e-mails enviados agora. Espere alguns minutos e tente de novo.";
+  if (/provider is not enabled|unsupported provider/i.test(m)) return "O login com Google ainda não está ativado.";
+  if (/failed to fetch|network/i.test(m)) return "Sem conexão com o servidor. Verifique sua internet.";
   if (/invalid login/i.test(m)) return "E-mail ou senha incorretos.";
   if (/already registered|already been registered/i.test(m)) return "Esse e-mail já tem conta. Use Entrar.";
   if (/email not confirmed/i.test(m)) return "Confirme seu e-mail pelo link que enviamos e tente de novo.";

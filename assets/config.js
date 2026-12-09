@@ -6,5 +6,5 @@ window.ROTINO_CONFIG = {
 
   // provider "api" (servidor em server/, hospedado na Upbase junto com o site)
   apiUrl: "/api",        // mesmo domínio do site
-  googleClientId: ""     // ex.: "1234-abc.apps.googleusercontent.com" (opcional)
+  googleClientId: "825866377225-bll0qf2sjdmq56vb7fqvo3ss5pvvqq7d.apps.googleusercontent.com"
 };

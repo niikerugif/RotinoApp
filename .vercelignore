@@ -1,8 +1,0 @@
-docs/
-server/
-supabase/
-Dockerfile
-docker-compose.yml
-README.md
-GUIA-DEPLOY.md
-.env.example

@@ -1,54 +1,55 @@
 # Guia de deploy
 
-O Rotino é uma pasta estática (HTML, CSS e JavaScript puros, sem build). O que muda de um caso para outro é onde ela fica hospedada e qual backend guarda as contas e os dados. As duas escolhas são independentes.
+O Rotino roda em um container só: o servidor Node (`server/`) entrega o site (HTML, CSS e JavaScript puros, sem build) e a API em `/api`. A hospedagem é na [Upbase](https://upbase.dev), com banco Postgres do próprio projeto.
 
-Em `assets/config.js` fica a única configuração. Sem backend preenchido, o login fica indisponível e o app não abre: o Rotino sempre exige conta.
+Em `assets/config.js` fica a única configuração do site: `provider: "api"` e `apiUrl: "/api"` (mesmo domínio). O Rotino sempre exige conta.
 
-## 1. Escolha o backend
+## O que o servidor faz e não faz
 
-| | Supabase | Servidor próprio (`server/`) |
-|---|---|---|
-| Login com e-mail e senha | sim | sim |
-| Login com Google | sim | sim |
-| Confirmação de e-mail, esqueci a senha, link mágico | sim | não |
-| Banco | Postgres do Supabase | arquivo, SQLite ou qualquer banco que você ligar |
-| Precisa de um servidor rodando | não | sim (Node 20+) |
+| | |
+|---|---|
+| Login com e-mail e senha | sim |
+| Login com Google | sim (opcional, veja abaixo) |
+| Confirmação de e-mail, esqueci a senha, link mágico | não (o servidor não envia e-mail) |
+| Banco | Postgres (`server/store-postgres.mjs`) |
 
-### Supabase (uns 10 minutos)
+Detalhes das variáveis, do login com Google e do contrato da API estão em [server/README.md](server/README.md).
 
-1. Crie um projeto em supabase.com.
-2. **SQL Editor > New query**: cole `supabase/schema.sql` e rode. Cria a tabela `rotino_data` com regras para cada pessoa ver só os próprios dados.
-3. **Settings > API**: copie *Project URL* e a chave *anon public* para `assets/config.js` (`supabaseUrl`, `supabaseAnonKey`). Essa chave é pública por design.
-4. **Authentication > Providers > Google**: ative. No Google Cloud, crie um *ID do cliente OAuth* do tipo *Aplicativo da Web* e use como URI de redirecionamento a que o Supabase mostra (termina em `/auth/v1/callback`). Cole Client ID e Secret no Supabase.
-5. **Authentication > URL Configuration**: *Site URL* com o endereço final do site. Em *Redirect URLs*, adicione `https://seudominio.com/app/` e `https://seudominio.com/entrar/` (e `http://localhost:3000/**` para testar).
-6. Opcional: em **Providers > Email**, deixe *Confirm email* ligado.
+## Publicar na Upbase
 
-### Servidor próprio
+1. Coloque o código num repositório do GitHub.
+2. Crie um projeto na Upbase e ligue o repositório. Cada push na branch ligada publica sozinho.
+3. Crie um banco **Postgres** no projeto. A Upbase grava a conexão na variável `DATABASE_URL`, com backup diário.
+4. Grave a variável secreta `AUTH_SECRET` (um texto aleatório com pelo menos 32 caracteres). Nunca coloque esse valor no repositório.
+5. Publique. O `Dockerfile` da raiz instala as dependências, usa `STORE=./server/store-postgres.mjs` e escuta na porta 3000. As tabelas são criadas sozinhas na primeira subida.
 
-Veja [server/README.md](server/README.md): variáveis, escolha do banco, login com Google e o contrato da API caso queira escrever o backend em outra linguagem.
+Variáveis do servidor:
 
-## 2. Escolha onde hospedar
+| Variável | Para quê |
+|---|---|
+| `DATABASE_URL` | conexão do Postgres (a Upbase preenche) |
+| `AUTH_SECRET` | assina os tokens de login (obrigatória, secreta) |
+| `GOOGLE_CLIENT_ID` | só se usar login com Google |
+| `ALLOWED_ORIGINS` | só se o site ficar em outro domínio que a API |
 
-Em qualquer host, as páginas esperam estar na raiz do domínio (`/`, `/entrar/`, `/app/`, `/assets/`).
+### Login com Google (opcional)
 
-**Vercel.** Importe o repositório, framework *Other*, sem build. O `vercel.json` já cuida de cabeçalhos e URLs.
+Siga a seção "Login com Google" de [server/README.md](server/README.md). Depois grave o Client ID em `GOOGLE_CLIENT_ID` (variável do projeto) e em `googleClientId` no `assets/config.js`.
 
-**Netlify ou Cloudflare Pages.** Publique a raiz, sem build. O `netlify.toml` traz os cabeçalhos.
+### Domínio próprio
 
-**GitHub Pages.** Funciona com domínio próprio ou em `usuario.github.io` (repositório com esse nome). Em um repositório de projeto (`usuario.github.io/rotino/`) os caminhos absolutos quebram.
+Adicione o domínio no projeto da Upbase e aponte o DNS como ela indicar. O HTTPS vem junto.
 
-**Servidor próprio, Docker ou VPS.** Um container entrega o site e a API juntos:
+## Rodar localmente
 
 ```
 cp .env.example .env     # defina AUTH_SECRET
-docker compose up -d
+node --env-file=.env server/server.mjs
 ```
 
-Sem Docker: `node --env-file=.env server/server.mjs`. Coloque um HTTPS na frente (Caddy, Nginx ou o proxy do host).
+Com `STORE=file` (padrão do `.env.example`) ou `STORE=sqlite`, não precisa de banco. Para testar com Postgres: `cd server && npm install`, depois `STORE=./server/store-postgres.mjs` e `DATABASE_URL=postgres://...` no `.env`. Com Docker: `docker compose up -d`.
 
-**Site em um host e API em outro.** Em `config.js`, `apiUrl` com o endereço completo da API, e no servidor `ALLOWED_ORIGINS` com o endereço do site.
-
-## 3. Depois de publicar
+## Depois de publicar
 
 - Em `index.html`, troque `og:image` e `twitter:image` por endereço completo (`https://seudominio.com/assets/og.png`). Sem isso a prévia do link não aparece.
 - Abra o site no celular: o navegador oferece instalar o app. No iPhone é Compartilhar > Adicionar à Tela de Início. O instalável só aparece em HTTPS.
@@ -56,7 +57,7 @@ Sem Docker: `node --env-file=.env server/server.mjs`. Coloque um HTTPS na frente
 
 ## Como o app salva
 
-- Com backend configurado, `/app/` exige login e salva sozinho depois de cada mudança e ao sair da aba.
+- `/app/` exige login e salva sozinho depois de cada mudança e ao sair da aba.
 - No primeiro login, os dados que a pessoa já tinha no navegador sobem para a conta.
 - Ao sair ou trocar de conta, a cópia local é descartada, para não vazar dados em navegador compartilhado.
 - Se duas abas ou aparelhos editarem ao mesmo tempo, vale a última gravação.

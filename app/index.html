@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* tamanho escolhido em Configurações (só no celular), aplicado antes de desenhar a página */
+try{var rz=localStorage.getItem("rotino-zoom");if((rz==="0.9"||rz==="0.82")&&(screen.width<=860||innerWidth<=860))document.querySelector('meta[name=viewport]').content="width=device-width, initial-scale="+rz}catch(e){}</script>
 <meta name="color-scheme" content="dark light">
 
 <title>Rotino</title>
@@ -347,6 +349,15 @@ select.catsel{min-height:32px;padding:4px 10px;border-radius:12px}
 .pop-lb{font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:8px}
 button.sm.pers{min-height:40px;padding:8px 18px;font-weight:700;gap:8px;background:var(--selecao);color:var(--sobre-selecao);border-color:var(--selecao);box-shadow:0 6px 18px var(--sombra)}
 button.sm.pers:hover{filter:brightness(1.06)}
+.sheet.cfg .cfg-h{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:22px 0 4px}
+.sheet.cfg .cfg-h:first-of-type{margin-top:6px}
+.sheet.cfg .item .t{flex:1 1 200px;min-width:0}
+.segc{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--tile)}
+.segc button{all:unset;box-sizing:border-box;cursor:pointer;min-height:34px;padding:0 14px;display:inline-flex;align-items:center;border-radius:999px;font-size:13px;font-weight:600;color:var(--mute);transition:background .2s,color .2s}
+.segc button.on{background:var(--selecao);color:var(--sobre-selecao)}
+.segc button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button.sm.out{color:var(--red);border-color:var(--line)}
+a.sm.btnlink{display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
 @media (max-width:860px){
   header{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start}
   #head{display:contents}
@@ -375,6 +386,7 @@ details.hint{border-top:0;margin-top:0}details.hint>summary{min-height:36px;font
 .cups{display:grid!important;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:6px}
 @container (max-width:430px){.cups{grid-template-columns:repeat(var(--n2,4),minmax(0,1fr))!important}}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;flex:none;border:2px solid var(--line2);border-radius:7px;background:transparent;display:inline-grid;place-content:center;cursor:pointer;transition:background .15s,border-color .15s}
+input[type=checkbox]{padding:0!important;min-height:0!important;max-height:22px;box-sizing:border-box}
 input[type=checkbox]:checked{background:var(--ponto);border-color:var(--ponto)}
 input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid var(--sobre-cor,#06140e);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
 input[type=checkbox]:focus-visible{outline:2px solid var(--ponto);outline-offset:2px}
@@ -732,7 +744,7 @@ function savingsBlock(m){
   const dd = Object.entries(s.byDest).filter(([,v])=>v!==0).sort((a,b)=>b[1]-a[1]);
   const pend = sv.goal>0 && m===now && !sv.autoDone[m], sim = ui.sim||0, tgt = s.fixed*sv.emMonths, miss = Math.max(0, tgt-Math.max(0,s.byDest["Reserva de emergência"]||0));
   const svForm = `<form data-form="sv"><div class="row" style="margin-bottom:8px"><label class="row" style="gap:6px"><input type="radio" name="kind" value="in" checked> Guardei</label><label class="row" style="gap:6px"><input type="radio" name="kind" value="out"> Retirei</label></div>
-        <div class="row"><input name="value" inputmode="decimal" placeholder="Valor" size="8" required><input name="dest" list="svdest" placeholder="Onde (reserva, CDB…)" style="flex:1 1 150px;min-width:150px"><datalist id="svdest">${dests.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><input name="date" type="date" value="${m===now?today():m+"-01"}"><button class="g">Adicionar</button></div></form>`;
+        <div class="row"><input name="value" inputmode="decimal" placeholder="Valor" size="8" required><input name="dest" list="svdest" value="${esc(S.fin.sv.autoDest||"Reserva de emergência")}" placeholder="Onde (reserva, CDB…)" style="flex:1 1 150px;min-width:150px"><datalist id="svdest">${dests.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><input name="date" type="date" value="${m===now?today():m+"-01"}"><button class="g">Adicionar</button></div></form>`;
   return `<div class="card c12"><div class="hd"><h2>Dinheiro guardado</h2></div>
     <div class="tiles">
       <div class="tile stack"><div class="lab"><span class="sq" style="background:var(--green)"></span>Guardado em ${esc(monthName(m))}</div><div class="val pos">${brl(s.inM)}</div>
@@ -1447,6 +1459,9 @@ document.addEventListener("click", e=>{
     if(g>20 && g<400) S.care.weightGoal = g;
     const first = !S.care.onboarded; S.care.onboarded = true; ui.onbShow = false; if(first) applyFocus(); save(); render();
   }
+  if(a==="themeset"){ const v = t.dataset.v; try{ if(v==="auto") localStorage.removeItem("rotino-theme"); else localStorage.setItem("rotino-theme", v); }catch(e){}
+    ui.theme = v==="auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : v; applyTheme(); segOn(t); return; }
+  if(a==="zoomset"){ try{ localStorage.setItem("rotino-zoom", t.dataset.v); }catch(e){} applyZoom(); segOn(t); toast(t.dataset.v==="1" ? "Tamanho normal" : "Tamanho ajustado neste aparelho"); return; }
   if(a==="theme"){ ui.theme = ui.theme==="light" ? "dark" : "light"; try{ localStorage.setItem("rotino-theme", ui.theme); }catch(e){} applyTheme(); const pt = $("#pf-theme"); if(pt) pt.textContent = ui.theme==="light"?"Claro":"Escuro"; }
   if(a==="imcmore"){ ui.imcMore = !ui.imcMore; render(); }
   if(a==="whist"){ ui.wHist = !ui.wHist; render(); }
@@ -1575,7 +1590,9 @@ document.addEventListener("input", e=>{
   if(t.name==="name") t.dataset.auto="0";
   if(["cash","n","pv"].includes(t.name)) updateWishSum();
 });
-document.addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.id==="critin"){ e.preventDefault(); const b = document.querySelector('[data-act="critadd"]:not([data-crit])'); if(b) b.click(); return; } if(e.key==="Escape" && ui.cmpView){ ui.cmpView=null; render(); return; } if(e.key==="Escape" && ui.prof){ ui.prof=false; render(); return; } if(e.key==="Escape" && ui.sheet){ ui.sheet=null; render(); } });
+document.addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.id==="critin"){ e.preventDefault(); const b = document.querySelector('[data-act="critadd"]:not([data-crit])'); if(b) b.click(); return; }
+  /* Enter (ou "Ir" no teclado do celular) num campo solto, fora de formulário, aciona o botão ao lado dele (ex.: Salvar renda) */
+  if(e.key==="Enter" && e.target.matches && e.target.matches("input:not([type=checkbox]):not([type=radio]):not([type=file])") && !e.target.closest("form")){ const p = e.target.parentNode, b = p && (p.querySelector(":scope > button[data-act]") || (p.tagName==="LABEL" && p.parentNode && p.parentNode.querySelector(":scope > button[data-act]"))); if(b){ e.preventDefault(); b.click(); return; } } if(e.key==="Escape" && ui.cmpView){ ui.cmpView=null; render(); return; } if(e.key==="Escape" && ui.prof){ ui.prof=false; render(); return; } if(e.key==="Escape" && ui.sheet){ ui.sheet=null; render(); } });
 document.addEventListener("focusin", e=>{ const b = e.target.closest && e.target.closest("[data-optbox]"); ui.optFocus = b ? b.dataset.optbox : null; });
 document.addEventListener("paste", e=>{
   if(!ui.wf || !ui.wd) return; const items = e.clipboardData && e.clipboardData.items; if(!items) return;
@@ -1651,7 +1668,6 @@ const WID = {
 const TPL = {
   sono:{t:"Sono", d:"Horas dormidas, meta de 8 h", ic:"moon", type:"counter", cfg:{name:"Sono", unit:"h", goal:8, step:0.5, ic:"moon"}},
   passos:{t:"Passos", d:"Contador de passos do dia", ic:"steps", type:"counter", cfg:{name:"Passos", unit:"passos", goal:8000, step:1000, ic:"steps"}},
-  meditacao:{t:"Meditação", d:"Minutos de calma", ic:"leaf", type:"counter", cfg:{name:"Meditação", unit:"min", goal:10, step:5, ic:"leaf"}},
   leitura:{t:"Leitura", d:"Minutos lendo", ic:"book", type:"counter", cfg:{name:"Leitura", unit:"min", goal:20, step:10, ic:"book"}},
   alongamento:{t:"Alongamento", d:"Minutos alongando", ic:"stretch", type:"counter", cfg:{name:"Alongamento", unit:"min", goal:10, step:5, ic:"stretch"}},
   frutas:{t:"Frutas e legumes", d:"Porções por dia", ic:"apple", type:"counter", cfg:{name:"Frutas e legumes", unit:"porções", goal:5, step:1, ic:"apple"}},
@@ -1707,7 +1723,11 @@ function wPlanoRapido(){
   const d = careDay(curDay()), plan = S.care.plan, pdone = planDone(d);
   return `<div class="card"><div class="todo" style="margin-top:0"><div class="ic" style="background:var(--pink-soft)">${icon("food",22,"var(--pink)")}</div><div class="tx"><b>Seguir o plano alimentar</b><div class="sub">${pdone} de ${plan.length} refeições feitas</div><div class="chips">${plan.map(m=>`<span class="chip ${d.done[m.id]?"ok":""}">${esc(m.name)}</span>`).join("")}</div></div><button class="sm" data-go="care">Abrir</button></div></div>`;
 }
-function wPeso(){ const needSetup = !weightInfo().log.length && !S.care.weightGoal; return needSetup ? goalsCard() : weightCard(ui.tab==="home"?3:undefined); }
+function wPeso(){
+  const needSetup = !weightInfo().log.length && !S.care.weightGoal;
+  /* se "Metas de saúde" já está na mesma tela, não repete o formulário (os campos teriam o mesmo id) */
+  const pg = ui.tab==="home" ? "home" : "care", goalsHere = ((S.layout||{})[pg]||[]).some(x=>x.id==="perfil");
+  return needSetup && !goalsHere ? goalsCard() : weightCard(ui.tab==="home"?3:undefined); }
 function wMetas(){
   const {now} = hctx(), f = S.fin, gp = goalPlan();
   const goals = f.wishes.filter(w=>!w.done).sort((a,b)=>(prioRank(a.prio)-prioRank(b.prio))||(a.target||"9").localeCompare(b.target||"9")).slice(0,3);
@@ -1891,7 +1911,7 @@ function suggestions(page){
     ["fluxo","planorapido","aguarapida","atividaderapida","peso","fatura","fixas","guardado","categorias","metas"].forEach(id=>wid(id));
     tpl("sono");
   } else {
-    tpl("sono"); tpl("passos"); tpl("vitaminas"); tpl("meditacao"); tpl("leitura");
+    tpl("sono"); tpl("passos"); tpl("vitaminas"); tpl("leitura"); tpl("alongamento");
     ["perfil","semana"].forEach(id=>wid(id));
   }
   const seen = new Set(); return out.filter(x=>!seen.has(x.key) && seen.add(x.key)).slice(0,4);
@@ -1939,18 +1959,40 @@ function popHtml(){
     <button class="pop-it out" role="menuitem" data-act="signout">${EXIT}<span>Sair</span></button>
   </div>`;
 }
+/* tema salvo: "light", "dark" ou "auto" (segue o sistema) */
+const themeMode = () => { try{ const v = localStorage.getItem("rotino-theme"); return v==="light"||v==="dark" ? v : "auto"; }catch(e){ return "auto"; } };
+/* tamanho da tela no celular: 1 (normal), 0.9 (compacto), 0.82 (menor). Fica só neste aparelho. */
+const ZOOMS = [["1","Normal"],["0.9","Compacto"],["0.82","Menor"]];
+const zoomMode = () => { try{ const v = localStorage.getItem("rotino-zoom"); return ZOOMS.some(z=>z[0]===v) ? v : "1"; }catch(e){ return "1"; } };
+function applyZoom(){ const m = document.querySelector('meta[name=viewport]'); if(!m) return; const z = (screen.width <= 860 || innerWidth <= 860) ? zoomMode() : "1"; m.content = "width=device-width, initial-scale=" + z; }
+const segc = (act, cur, opts, label) => `<div class="segc" role="radiogroup" aria-label="${label}">${opts.map(([v,l])=>`<button type="button" role="radio" aria-checked="${cur===v}" class="${cur===v?"on":""}" data-act="${act}" data-v="${v}">${l}</button>`).join("")}</div>`;
+const segOn = t => t.parentNode.querySelectorAll("button").forEach(b=>{ const on = b===t; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
 function profHtml(){
-  return `<button class="scrim" data-act="profclose" aria-label="Fechar"></button><div class="sheet" role="dialog" aria-modal="true" aria-label="Configurações">
+  const cl = window.RotinoCloud && RotinoCloud.user, pic = gpic(), installed = matchMedia("(display-mode:standalone)").matches || navigator.standalone;
+  return `<button class="scrim" data-act="profclose" aria-label="Fechar"></button><div class="sheet cfg" role="dialog" aria-modal="true" aria-label="Configurações">
     <div class="hd"><h2>Configurações</h2><button class="iconbtn" data-act="profclose" aria-label="Fechar">${icon("close",18,"currentColor",2)}</button></div>
-    <div class="row" style="flex-wrap:nowrap;gap:14px;margin:4px 0 16px">${avatar(56)}<label class="fld grow" style="margin:0">Como quer ser chamado<input id="pf-name" value="${esc(pname())}" placeholder="Seu nome" maxlength="40" autocomplete="given-name"></label></div>
-    <div class="item" style="flex-wrap:wrap"><div class="t" style="flex:1 1 100%"><b>${gpic()?"Cor da borda da foto":"Cor do perfil"}</b></div><div class="row" style="gap:8px;flex-wrap:wrap" role="radiogroup" aria-label="Cor do perfil">${AVC.map(([k,n,c])=>`<button type="button" class="swt ${((S.profile||{}).color||"creme")===k?"on":""}" role="radio" aria-checked="${((S.profile||{}).color||"creme")===k}" aria-label="${n}" title="${n}" data-act="profcolor" data-c="${k}" style="background:${c||"var(--selecao)"}"></button>`).join("")}</div></div>
+
+    <div class="cfg-h">Perfil</div>
+    <div class="row" style="flex-wrap:nowrap;gap:14px;margin:6px 0 14px">${avatar(60)}<label class="fld grow" style="margin:0">Como quer ser chamado<input id="pf-name" value="${esc(pname())}" placeholder="${esc((cl&&cl.name)||"Seu nome")}" maxlength="40" autocomplete="given-name"></label></div>
+    <div class="item" style="flex-wrap:wrap"><div class="t" style="flex:1 1 100%"><b>${pic?"Cor da borda da foto":"Cor do perfil"}</b><div class="sub">${pic?"A foto vem da sua conta Google. A cor escolhida vira a borda.":"Aparece no círculo com a sua inicial."}</div></div><div class="row" style="gap:8px;flex-wrap:wrap" role="radiogroup" aria-label="Cor do perfil">${AVC.map(([k,n,c])=>`<button type="button" class="swt ${((S.profile||{}).color||"creme")===k?"on":""}" role="radio" aria-checked="${((S.profile||{}).color||"creme")===k}" aria-label="${n}" title="${n}" data-act="profcolor" data-c="${k}" style="background:${c||"var(--selecao)"}"></button>`).join("")}</div></div>
+
+    <div class="cfg-h">Conta</div>
+    ${cl ? `<div class="item"><div class="t"><b>${esc(cl.email)}</b><div class="sub">${pic?"Entrou com o Google":"Entrou com e-mail e senha"}</div></div><button class="sm out" data-act="signout">Sair</button></div>`
+         : `<div class="item"><div class="t"><b>Sem conta</b><div class="sub">Os dados ficam só neste navegador.</div></div><a class="sm btnlink" href="/entrar/">Entrar</a></div>`}
     <div class="item"><div class="t"><b>Salvamento</b><div class="sub"><span id="st">${esc(statusTxt)}</span></div></div></div>
-    <div class="item"><div class="t"><b>Tema</b><div class="sub" id="pf-theme">${ui.theme==="light"?"Claro":"Escuro"}</div></div><button class="sm" data-act="theme">Alternar</button></div>
+
+    <div class="cfg-h">Aparência</div>
+    <div class="item" style="flex-wrap:wrap"><div class="t"><b>Tema</b><div class="sub">Automático segue o modo claro ou escuro do aparelho.</div></div>${segc("themeset", themeMode(), [["light","Claro"],["dark","Escuro"],["auto","Automático"]], "Tema")}</div>
+    <div class="item" style="flex-wrap:wrap"><div class="t"><b>Tamanho no celular</b><div class="sub">Diminui textos, botões e cartões para caber mais na tela. Vale só neste aparelho.</div></div>${segc("zoomset", zoomMode(), ZOOMS, "Tamanho no celular")}</div>
+
+    <div class="cfg-h">Dados</div>
     <div class="item" style="flex-wrap:wrap"><div class="t"><b>Importar do Apple Saúde</b><div class="sub" id="ah-st">Peso, passos, sono e treinos do último ano. No iPhone: Saúde, seu perfil, Exportar todos os dados, descompacte e escolha o arquivo export.xml.</div></div><button class="sm" data-act="ahimp">Escolher XML</button><input type="file" id="ah-file" accept=".xml,text/xml,application/xml" hidden></div>
-    ${(matchMedia("(display-mode:standalone)").matches||navigator.standalone)?"":`<div class="item" id="pwa-item"><div class="t"><b>Instalar como app</b><div class="sub">Ícone na tela inicial, abre em tela cheia e funciona sem internet.</div></div><button class="sm" data-act="pwainstall">Instalar</button></div>`}
-    <div class="item"><div class="t"><b>Boas-vindas</b><div class="sub">Rever a apresentação e como colar a fatura.</div></div><button class="sm" data-act="onbreplay">Rever</button></div>
     <div class="item"><div class="t"><b>Backup dos dados</b><div class="sub">Guarde uma cópia em arquivo ou traga de outro aparelho.</div></div><span class="row" style="gap:8px"><button class="sm" data-act="bkexp">Exportar</button><button class="sm" data-act="bkimp">Importar</button></span></div>
     <input type="file" id="bk-file" accept="application/json,.json" hidden>
+
+    <div class="cfg-h">App</div>
+    ${installed?"":`<div class="item" id="pwa-item"><div class="t"><b>Instalar como app</b><div class="sub">Ícone na tela inicial, abre em tela cheia e funciona sem internet.</div></div><button class="sm" data-act="pwainstall">Instalar</button></div>`}
+    <div class="item"><div class="t"><b>Boas-vindas</b><div class="sub">Rever a apresentação e como colar a fatura.</div></div><button class="sm" data-act="onbreplay">Rever</button></div>
   </div>`;
 }
 function bkHtml(){
@@ -2009,9 +2051,9 @@ function wdAction(a, t){
   if(a==="wdopen"){ ui.sheet = page; render(); return true; }
   if(a==="wdclose"){ ui.sheet = null; render(); return true; }
   if(a==="wdsize"){ const x = L.find(y=>y.id===id); if(x){ x.w = x.w==="g"?"m":"g"; save(); flipRender(render); } return true; }
-  if(a==="wddel"){ const s = snap(); S.layout[page] = L.filter(y=>y.id!==id);
+  if(a==="wddel"){ const s = snap(), title = widTitle(id); S.layout[page] = L.filter(y=>y.id!==id);
     if(S.care.widgets[id] && !S.layout.home.concat(S.layout.care).some(y=>y.id===id)) delete S.care.widgets[id];
-    save(); flipRender(render); toast(`"${widTitle(id)}" removido.`, ()=>restore(s)); return true; }
+    save(); flipRender(render); toast(`"${title}" removido.`, ()=>restore(s)); return true; }
   if(a==="wdreset"){ const s = snap(); S.layout[page] = defLayout(page); S.layout.dis[page] = []; Object.keys(S.care.widgets).forEach(k=>{ if(!S.layout.home.concat(S.layout.care).some(y=>y.id===k)) delete S.care.widgets[k]; }); save(); flipRender(render); toast("Tela restaurada ao padrão.", ()=>restore(s)); return true; }
   if(a==="wdadd"){
     const key = t.dataset.key; let nid = key;

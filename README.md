@@ -8,8 +8,7 @@
 </p>
 
 <p align="center">
-  <!-- TROQUE o endereço abaixo pelo link do seu projeto no Behance -->
-  <a href="https://www.behance.net/COLE-O-LINK-AQUI"><b>Identidade de marca no Behance</b></a>
+  <a href="https://www.behance.net/gallery/259706825/Rotino-App-UIUX"><b>Projeto de UI/UX no Behance</b></a>
 </p>
 
 <p align="center">

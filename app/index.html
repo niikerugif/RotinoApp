@@ -604,8 +604,8 @@ async function init0(){
   try{ matchMedia("(prefers-color-scheme: light)").addEventListener("change", e=>{ let sv=null; try{ sv=localStorage.getItem("rotino-theme"); }catch(_){} if(!sv){ ui.theme = e.matches?"light":"dark"; applyTheme(); } }); }catch(e){}
   applyTheme(); showSplash();
   try{ const raw = localStorage.getItem(LS); S = merge(raw ? JSON.parse(raw) : {}); }catch(e){ S = merge({}); }
-  render();
-  if(window.RotinoCloud && RotinoCloud.enabled){
+  if(!(window.RotinoCloud && RotinoCloud.enabled)){ location.replace("/entrar/"); return; }
+  {
     const u = await RotinoCloud.ready;
     if(!u){ location.replace(RotinoCloud.loginUrl); return; }
     try{
@@ -620,9 +620,7 @@ async function init0(){
       docRef = RotinoCloud.docRef; loaded = true; setStatus("salvo na nuvem"); render();
       if(!row || lts > rts) save();
     }catch(e){ docRef = null; setStatus("sem conexão, salvo neste aparelho"); render(); }
-    return;
   }
-  setStatus("salvo neste navegador");
 }
 
 /* ============ cálculos ============ */
@@ -1400,8 +1398,7 @@ document.addEventListener("click", e=>{
   if(a==="svem"){ S.fin.sv.emMonths = parseInt(t.dataset.n)||6; save(); render(); }
   if(a==="svsim"){ ui.sim = Math.max(0, num($("#sv-sim").value)); render(); }
   if(a==="signout"){
-    if(window.RotinoCloud && RotinoCloud.enabled){ (async()=>{ try{ localStorage.removeItem(LS); localStorage.removeItem(LS+"-ts"); await RotinoCloud.signOut(); }catch(e){} location.replace(RotinoCloud.loginUrl); })(); return; }
-    ui.prof = false; render(); toast("Você está usando sem conta. O login entra quando o site estiver no ar."); return; }
+    (async()=>{ try{ localStorage.removeItem(LS); localStorage.removeItem(LS+"-ts"); localStorage.removeItem(LS+"-uid"); await RotinoCloud.signOut(); }catch(e){} location.replace("/entrar/"); })(); return; }
   if(a==="profcolor"){ S.profile = Object.assign({}, S.profile, {color:t.dataset.c}); save(); paintProfile(); return; }
   if(a==="fopen"){ ui.adding = Object.assign({}, ui.adding, {[t.dataset.k]:true}); render(); setTimeout(()=>{ const i = document.querySelector(".adder input:not([type=radio]):not([type=hidden])"); if(i) i.focus(); },30); return; }
   if(a==="fclose"){ const o = Object.assign({}, ui.adding); delete o[t.dataset.k]; ui.adding = o; render(); return; }

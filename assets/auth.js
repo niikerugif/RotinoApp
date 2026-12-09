@@ -33,12 +33,11 @@ const friendly = e => {
 };
 
 if (!ready) {
-  $("#demo").hidden = false;
-  const off = () => msg("Login ainda não conectado. Veja o guia de deploy ou abra o app sem conta.", "err");
+  const off = () => msg("O login está indisponível no momento. Tente de novo em instantes.", "err");
   $("#g").onclick = off; $("#forgot").onclick = off; $("#magic").onclick = off;
   $("#f").addEventListener("submit", e => { e.preventDefault(); off(); });
+  off();
 } else {
-  const sk = $("#skip"); if (sk) sk.parentNode.hidden = true;
   if (!B.caps.magic) $("#magic").hidden = true;
   if (!B.caps.reset) $("#forgot").hidden = true;
   if (!B.caps.google) { const g = $("#g"); const sep = g.nextElementSibling; g.hidden = true; if (sep && sep.classList.contains("or")) sep.hidden = true; }

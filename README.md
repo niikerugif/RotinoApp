@@ -71,7 +71,7 @@ Resumo: Poppins nos textos, tema escuro como principal, e um círculo aberto com
 python3 -m http.server 3000
 ```
 
-Abra `http://localhost:3000`. Sem backend configurado, o app abre em modo demonstração e guarda os dados só no navegador.
+Abra `http://localhost:3000`. Sem backend configurado em assets/config.js, o login fica indisponível.
 
 Para ter contas e sincronizar entre aparelhos, escolha um backend em [`assets/config.js`](assets/config.js):
 

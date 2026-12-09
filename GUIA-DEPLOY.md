@@ -2,7 +2,7 @@
 
 O Rotino é uma pasta estática (HTML, CSS e JavaScript puros, sem build). O que muda de um caso para outro é onde ela fica hospedada e qual backend guarda as contas e os dados. As duas escolhas são independentes.
 
-Em `assets/config.js` fica a única configuração. Com tudo vazio o app roda em modo demonstração: não pede login e salva só no navegador.
+Em `assets/config.js` fica a única configuração. Sem backend preenchido, o login fica indisponível e o app não abre: o Rotino sempre exige conta.
 
 ## 1. Escolha o backend
 

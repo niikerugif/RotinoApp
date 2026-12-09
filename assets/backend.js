@@ -42,8 +42,15 @@
         client_id: cfg.googleClientId,
         callback: function (r) { call("POST", "/auth/google", { idToken: r.credential }).then(take).then(onDone).catch(onError); }
       });
-      var d = document.createElement("div"); d.className = "gsi-host"; host.replaceWith(d);
-      google.accounts.id.renderButton(d, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "pill", width: Math.min(360, d.parentNode.clientWidth || 320), locale: "pt-BR" });
+      /* O botão do Rotino fica à vista. O botão do Google é desenhado por cima, invisível,
+         esticado para cobrir o nosso: o clique cai nele e o login funciona igual. */
+      var wrap = document.createElement("div"); wrap.className = "gwrap";
+      host.parentNode.insertBefore(wrap, host); wrap.appendChild(host);
+      var d = document.createElement("div"); d.className = "gsi-host"; wrap.appendChild(d);
+      var W = Math.max(200, Math.min(400, wrap.clientWidth || 320));
+      google.accounts.id.renderButton(d, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "pill", width: W, locale: "pt-BR" });
+      d.style.width = W + "px";
+      d.style.transform = "scale(" + ((wrap.clientWidth || W) / W) + "," + ((wrap.clientHeight || 48) / 40) + ")";
     };
     s.onerror = function () { onError(new Error("google")); };
     document.head.appendChild(s);

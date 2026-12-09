@@ -15,6 +15,11 @@ body.auth{display:grid;grid-template-columns:minmax(360px,5fr) 6fr;min-height:10
 .seg button{min-height:44px;border:0;border-radius:999px;background:transparent;font-weight:600;font-size:15px;color:var(--tinta-suave);transition:background .2s,color .2s}
 .seg button[aria-selected=true]{background:var(--selecao);color:var(--sobre-selecao)}
 .btn.full{width:100%}.gbtn{width:100%;background:var(--superficie)}
+.gwrap{position:relative;display:block;overflow:hidden;border-radius:999px}
+.gwrap .gbtn{pointer-events:none}
+.gwrap:hover .gbtn{transform:none;border-color:var(--tinta-suave);background:var(--superficie-2,var(--superficie))}
+.gwrap:focus-within .gbtn{outline:2px solid var(--tinta-suave);outline-offset:2px}
+.gsi-host{position:absolute;left:0;top:0;transform-origin:0 0;opacity:.01;z-index:2;line-height:0}
 .or{display:flex;align-items:center;gap:14px;margin:22px 0;color:var(--tinta-suave);font-size:13px}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--linha)}
 .fld{display:block;font-size:13px;font-weight:600;color:var(--tinta-suave);margin-bottom:14px}

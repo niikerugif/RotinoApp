@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rotino"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Entrar — Rotino</title><meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<link rel="stylesheet" href="/assets/tokens.css"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/auth.css">
+<meta name="theme-color" content="#080808"><script>try{var t=localStorage.getItem("rotino-theme");if(!t)t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="light"?"#efe9dc":"#080808"}catch(e){}</script>
+</head>
+<body class="auth">
+<aside class="side" aria-hidden="true"><div class="glow"></div>
+ <a href="/" class="back">Voltar ao site</a>
+ <img class="logo-anim" id="la" src="/assets/logos/rotino-logo-abertura-fundo-escuro.svg" alt="">
+ <p class="quote">O círculo aberto é o dia que se repete. O ponto é a próxima coisa a fazer.</p>
+</aside>
+<main class="pane"><div class="box">
+ <a href="/" class="logo wm mob" aria-label="rotino, início"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36" fill="none" stroke="var(--tinta)" stroke-width="14" stroke-linecap="round" stroke-dasharray="170 57"/><circle cx="76" cy="24" r="9" fill="var(--ponto)"/></svg><span>rotino</span></a>
+ <div id="demo" class="alert" hidden><b>Modo demonstração.</b> O login ainda não está ligado. Siga o guia de deploy para conectar um backend em poucos minutos. Enquanto isso, <a href="/app/">abra o app</a> com os dados salvos neste navegador.</div>
+ <div id="msg" class="alert" role="status" hidden></div>
+
+ <div id="v-main">
+  <h1 id="ttl">Entrar no Rotino</h1><p class="sub2" id="sub">Que bom ver você de novo.</p>
+  <div class="seg" role="tablist"><button role="tab" id="t-in" aria-selected="true">Entrar</button><button role="tab" id="t-up" aria-selected="false">Criar conta</button></div>
+  <button class="btn gbtn" id="g" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>Continuar com Google</button>
+  <div class="or"><span>ou com e-mail</span></div>
+  <form id="f" novalidate>
+   <label class="fld">E-mail<input id="em" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" required></label>
+   <label class="fld">Senha<input id="pw" type="password" autocomplete="current-password" minlength="8" placeholder="mínimo 8 caracteres" required></label>
+   <div class="row2"><button class="lnk" type="button" id="forgot">Esqueci a senha</button><button class="lnk" type="button" id="magic">Receber link por e-mail</button></div>
+   <button class="btn p lg full" id="go" type="submit">Entrar</button>
+  </form>
+  <p class="fine">Rotino, seu app de cuidados do dia a dia. Ao continuar, você concorda com os termos de uso e a política de privacidade.</p>
+ </div>
+
+ <form id="v-new" hidden novalidate>
+  <h1>Nova senha</h1><p class="sub2">Escolha uma senha com pelo menos 8 caracteres.</p>
+  <label class="fld">Nova senha<input id="np" type="password" autocomplete="new-password" minlength="8" required></label>
+  <button class="btn p lg full" type="submit">Salvar senha</button>
+ </form>
+ <p class="alt"><a href="/app/" id="skip">Usar sem conta, com dados só neste navegador</a></p>
+</div></main>
+<script src="/assets/config.js"></script>
+<script src="/assets/backend.js"></script>
+<script type="module" src="/assets/auth.js"></script>
+<script src="/assets/pwa.js"></script></body></html>

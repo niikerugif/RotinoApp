@@ -1,0 +1,14 @@
+# docker compose up -d   (crie o .env a partir do .env.example antes)
+services:
+  rotino:
+    build: .
+    ports: ["3000:3000"]
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      STORE: sqlite
+    volumes:
+      - rotino-data:/data
+    restart: unless-stopped
+volumes:
+  rotino-data:

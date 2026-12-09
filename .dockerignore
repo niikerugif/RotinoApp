@@ -1,0 +1,5 @@
+.git
+docs
+server/data
+node_modules
+*.md

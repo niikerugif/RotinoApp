@@ -1,0 +1,80 @@
+/* Rotino — Manual de Marca — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --fundo: #080808; /* Fundo de página. */
+  --superficie: #111113; /* Cartões. */
+  --tinta: #f1ece0; /* Texto e símbolo sobre fundo e superficie. */
+  --tinta-suave: #8b8678; /* Texto secundário. */
+  --selecao: #efe9dc; /* Aba ativa e botão principal; texto sobre-selecao. */
+  --sobre-selecao: #111111; /* Texto sobre selecao. */
+  --ponto: #4fe3a0; /* Verde: ponto do símbolo e concluído. */
+  --agua: #6ea8ff; /* Água. */
+  --refeicao: #ff7aa8; /* Refeições. */
+  --atencao: #f4c95d; /* Atenção. */
+  --saida: #ff7a59; /* Saídas de dinheiro. */
+  --linha: #2c2c31; /* Divisórias. */
+}
+[data-theme="light"] {
+  --fundo: #efe9dc;
+  --superficie: #faf7f0;
+  --tinta: #111111;
+  --tinta-suave: #5c574b;
+  --selecao: #111111;
+  --sobre-selecao: #f1ece0;
+  --ponto: #0f8f5a;
+  --agua: #2f66c4;
+  --refeicao: #b8366a;
+  --atencao: #7d5c00;
+  --saida: #b23c1d;
+  --linha: #d6cfbf;
+}
+:root {
+  --space-4: 4px; /* Ajuste fino. */
+  --space-8: 8px; /* Ícone e texto. */
+  --space-12: 12px; /* Entre itens. */
+  --space-18: 18px; /* Margem interna do cartão. */
+  --space-24: 24px; /* Entre blocos. */
+  --radius-item: 18px; /* Itens de lista. */
+  --radius-card: 24px; /* Cartões. */
+  --radius-full: 999px; /* Botões e abas. */
+  --font-sans: "Poppins", system-ui, sans-serif;
+  --text-display: 700 60px/68px var(--font-sans);
+  --text-titulo: 700 30px/36px var(--font-sans);
+  --text-subtitulo: 500 17px/24px var(--font-sans);
+  --text-corpo: 400 15px/22px var(--font-sans);
+  --text-legenda: 400 12px/16px var(--font-sans);
+}
+.display {
+  font-family: var(--font-sans);
+  font-size: 60px;
+  line-height: 68px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.titulo {
+  font-family: var(--font-sans);
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.subtitulo {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.corpo {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.legenda {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}

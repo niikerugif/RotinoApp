@@ -1,0 +1,74 @@
+{
+ "name": "Rotino",
+ "short_name": "Rotino",
+ "description": "Sua rotina em um só lugar. Seu app de cuidados do dia a dia: finanças e saúde.",
+ "lang": "pt-BR",
+ "start_url": "/app/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#080808",
+ "theme_color": "#080808",
+ "icons": [
+  {
+   "src": "/assets/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/icons/icon-384.png",
+   "sizes": "384x384",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "id": "/app/",
+ "categories": [
+  "finance",
+  "health",
+  "lifestyle",
+  "productivity"
+ ],
+ "screenshots": [
+  {
+   "src": "/assets/screenshots/desktop-inicio.png",
+   "sizes": "1280x720",
+   "type": "image/png",
+   "form_factor": "wide",
+   "label": "Tela inicial"
+  },
+  {
+   "src": "/assets/screenshots/desktop-metas.png",
+   "sizes": "1280x720",
+   "type": "image/png",
+   "form_factor": "wide",
+   "label": "Metas de compra"
+  },
+  {
+   "src": "/assets/screenshots/celular-inicio.png",
+   "sizes": "540x1168",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Tela inicial"
+  },
+  {
+   "src": "/assets/screenshots/celular-saude.png",
+   "sizes": "540x1168",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Saúde"
+  }
+ ]
+}

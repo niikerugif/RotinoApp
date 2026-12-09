@@ -1,0 +1,20 @@
+# segredos e dados locais
+.env
+.env.*
+!.env.example
+server/data/
+*.db
+*.db-journal
+
+# dependências e build (o projeto não usa, mas por garantia)
+node_modules/
+.vercel/
+.netlify/
+
+# sistema e editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+*.zip

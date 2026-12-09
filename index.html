@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rotino"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Rotino — Sua rotina em um só lugar</title>
+<meta name="description" content="Fatura, contas fixas, metas de compra, água, treino e peso em um só app. Calmo, claro e do seu jeito.">
+<meta property="og:title" content="Rotino — Sua rotina em um só lugar"><meta property="og:description" content="Finanças, saúde e rotina em um só lugar. Seu app de cuidados do dia a dia."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="/assets/og.png"><meta property="og:type" content="website"><meta property="og:image" content="/assets/og.png">
+<meta name="theme-color" content="#080808">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<link rel="stylesheet" href="/assets/tokens.css"><link rel="stylesheet" href="/assets/site.css">
+<script>try{var t=localStorage.getItem("rotino-theme");if(!t)t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="light"?"#efe9dc":"#080808"}catch(e){}</script>
+</head>
+<body>
+<header class="nav" id="nav"><div class="wrap">
+ <a href="/" class="logo wm" aria-label="rotino, início"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36" fill="none" stroke="var(--tinta)" stroke-width="14" stroke-linecap="round" stroke-dasharray="170 57"/><circle cx="76" cy="24" r="9" fill="var(--ponto)"/></svg><span>rotino</span></a>
+ <nav aria-label="Principal"><ul><li><a href="#como">Como funciona</a></li><li><a href="#recursos">Recursos</a></li><li><a href="#voz">Jeito Rotino</a></li><li><a href="#faq">Perguntas</a></li></ul></nav>
+ <div class="act"><button class="thm" id="thm" aria-label="Alternar tema claro e escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><a class="btn hide" href="/entrar/">Entrar</a><a class="btn p" href="/entrar/?modo=cadastro">Criar conta</a></div>
+</div></header>
+
+<main>
+<section class="hero" style="padding-top:72px"><div class="wrap">
+ <div class="rv">
+  <span class="eyebrow"><i></i>Finanças e saúde</span>
+  <h1>Sua rotina em <em>um só</em> lugar.</h1>
+  <p class="lead">Dinheiro e saúde, de um jeito calmo e claro. Tudo personalizável, do jeito que você quer.</p>
+  <div class="cta"><a class="btn p lg" href="/entrar/?modo=cadastro">Criar minha conta</a><a class="btn lg" href="#como">Ver como funciona</a></div>
+  <p class="note">Seu app de cuidados do dia a dia.</p>
+ </div>
+ <div class="stage rv" aria-hidden="true">
+  <div class="glow"></div>
+  <div class="card mk m1"><h4>Resumo de dezembro</h4>
+   <div class="tiles"><div class="tile"><small><i class="sq" style="background:var(--ponto)"></i>Entradas</small><b>R$ 6.000</b></div><div class="tile"><small><i class="sq" style="background:var(--saida)"></i>Saídas</small><b>R$ 2.480</b></div><div class="tile"><small><i class="sq" style="background:var(--tinta)"></i>Sobra</small><b>R$ 3.520</b></div></div>
+   <div class="bar"><i style="width:59%"></i></div><div class="sub">Aluguel vence em 2 dias</div></div>
+  <div class="card mk m2"><h4>Água</h4><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--linha)" stroke-width="9"/><circle cx="50" cy="50" r="40" fill="none" stroke="var(--agua)" stroke-width="9" stroke-linecap="round" stroke-dasharray="157 251"/></svg><b>5/8</b></div><div class="sub" style="text-align:center">copos hoje</div></div>
+  <div class="card mk m3"><h4>Metas de compra</h4><div class="row"><b>Notebook novo</b><span class="sub">previsto mar/2027</span></div><div class="bar"><i style="width:62%"></i></div><div class="row"><span class="sub">R$ 3.100 de R$ 5.000</span><b style="color:var(--ponto)">62%</b></div></div>
+ </div>
+</div></section>
+
+<div class="proof"><div class="wrap"><span><i></i>Dinheiro e saúde juntos</span><span><i></i>Tudo personalizável</span><span><i></i>Sem planilha</span><span><i></i>Funciona no celular e no computador</span><span><i></i>Tema claro e escuro</span></div></div>
+
+<section id="como"><div class="wrap">
+ <div class="sec-h rv"><span class="k">Como funciona</span><h2>Simples em três passos.</h2></div>
+ <div class="steps">
+  <article class="card step rv"><h3>Escolha o que cuidar primeiro</h3><p>Gastos, guardar ou saúde. A tela inicial se monta sozinha.</p></article>
+  <article class="card step rv"><h3>Registre em segundos</h3><p>Cole a fatura, marque a água, anote o treino.</p></article>
+  <article class="card step rv"><h3>Veja o que fazer hoje</h3><p>Contas que vencem, metas e hábitos do dia, sem pressão.</p></article>
+ </div>
+</div></section>
+
+<section id="recursos" style="padding-top:0"><div class="wrap">
+ <div class="sec-h rv"><span class="k">Recursos</span><h2>Dinheiro e saúde, no mesmo lugar.</h2></div>
+ <div class="bento">
+  <article class="card b s4 rv"><span class="tg"><i class="sq" style="background:var(--saida)"></i>Fatura e gastos</span><h3>Cole a fatura e pronto.</h3><p>Importe, categorize e defina tetos por categoria.</p>
+   <div class="art"><div class="chips"><span class="chip on">Mercado R$ 312</span><span class="chip">Transporte R$ 23</span><span class="chip">Lazer R$ 40</span><span class="chip">Sem categoria 1</span></div></div></article>
+  <article class="card b s2 rv"><span class="tg"><i class="sq" style="background:var(--atencao)"></i>Contas fixas</span><h3>Nada vence sem aviso.</h3><p>Avisos dos próximos 3 dias.</p>
+   <div class="art"><div class="li"><b>Internet</b><span class="tag">vence hoje</span></div><div class="li"><b>Aluguel</b><span class="tag">em 2 dias</span></div></div></article>
+  <article class="card b s2 rv"><span class="tg"><i class="sq" style="background:var(--ponto)"></i>Dinheiro guardado</span><h3>Reserva de emergência.</h3><p>Veja quando você chega lá.</p>
+   <div class="art"><div class="bar"><i style="width:34%"></i></div><div class="sub">guardando R$ 400/mês: jun/2029</div></div></article>
+  <article class="card b s2 rv"><span class="tg"><i class="sq" style="background:var(--ponto)"></i>Metas de compra</span><h3>Compare e planeje.</h3><p>Compare opções e veja a data prevista.</p><div class="cmp-mini"><div>Loja A<b>R$ 649</b></div><div class="best"><em>melhor preço</em><b>R$ 599</b></div></div></article>
+  <article class="card b s2 rv"><span class="tg"><i class="sq" style="background:var(--agua)"></i>Água</span><h3>Um toque por copo.</h3><p>Meta diária e constância na semana.</p><div class="art"><div class="cups"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div></article>
+  <article class="card b s2 rv"><span class="tg"><i class="sq" style="background:var(--refeicao)"></i>Plano alimentar</span><h3>Refeições do dia.</h3><p>Seu plano do dia em lista.</p><div class="art"><div class="li"><b>Café da manhã</b><span class="sub">feito</span></div><div class="li"><b>Almoço</b><span class="sub">feito</span></div><div class="li"><b>Jantar</b><span class="sub">falta</span></div></div></article>
+  <article class="card b s4 rv"><span class="tg"><i class="sq" style="background:var(--tinta)"></i>Peso e IMC</span><h3>Uma tendência, não um susto.</h3><p>Uma linha de tendência e a data estimada da meta.</p>
+   <div class="art"><svg viewBox="0 0 300 70" width="100%" aria-hidden="true"><polyline points="0,30 40,34 80,28 120,38 160,34 200,44 240,40 300,50" fill="none" stroke="var(--tinta-suave)" stroke-opacity=".5" stroke-dasharray="3 3"/><polyline points="0,32 60,33 120,36 180,40 240,44 300,48" fill="none" stroke="var(--tinta)" stroke-width="3" stroke-linecap="round"/></svg></div></article>
+  <article class="card b s3 rv"><span class="tg"><i class="sq" style="background:var(--ponto)"></i>Treino e hábitos</span><h3>Constância, não sequência.</h3><p>Você vê "5 de 7 dias", não uma sequência que zera.</p>
+   <div class="art"><div class="chips"><span class="chip on">Corrida 40 min</span><span class="chip">Dormi bem 5 de 7</span><span class="chip">Alongar 3 de 7</span></div></div></article>
+  <article class="card b s3 rv"><span class="tg"><i class="sq" style="background:var(--ponto)"></i>Personalização</span><h3>Tudo do jeito que você quer.</h3><p>Escolha, arraste e esconda os blocos. Crie seus próprios contadores, listas, categorias e metas.</p><div class="art"><div class="chips"><span class="chip on">Resumo</span><span class="chip">Água</span><span class="chip">Metas</span><span class="chip">+ Sono</span></div></div></article>
+ </div>
+</div></section>
+
+<section id="voz" style="padding-top:0"><div class="wrap">
+ <div class="sec-h rv"><span class="k">Jeito Rotino</span><h2>Calmo, claro e encorajador.</h2></div>
+ <div class="voice">
+  <div class="card v y rv"><small>Assim falamos</small><q>Sua fatura vence quinta.</q><q>Hoje falta só a caminhada.</q></div>
+  <div class="card v n rv"><small>Assim nunca</small><q style="color:var(--tinta-suave);text-decoration:line-through">Você está atrasado!</q><q style="color:var(--tinta-suave);text-decoration:line-through">Não falhe com sua meta.</q></div>
+ </div>
+</div></section>
+
+<section id="faq" style="padding-top:0"><div class="wrap">
+ <div class="sec-h rv"><span class="k">Perguntas</span><h2>O que as pessoas perguntam.</h2></div>
+ <div class="faq rv">
+  <details><summary>O que o Rotino faz?</summary><p>Reúne os cuidados do dia a dia em um lugar só: o dinheiro (gastos, fatura, metas de compra), a saúde (água, refeições, treino, peso) e os hábitos da sua rotina.</p></details>
+  <details><summary>Posso personalizar o app?</summary><p>Sim, tudo. Você escolhe os blocos da tela inicial e de cada aba, muda a ordem, cria contadores e listas próprios, define categorias, metas, tema e a cor do perfil.</p></details>
+  <details><summary>Preciso ligar meu banco?</summary><p>Não. Você cola a fatura ou lança à mão.</p></details>
+  <details><summary>Meus dados ficam seguros?</summary><p>Sim, e você pode exportar um backup quando quiser.</p></details>
+  </div>
+</div></section>
+
+<div class="wrap"><div class="card final rv">
+ <div class="logo-big"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36" fill="none" stroke="var(--tinta)" stroke-width="14" stroke-linecap="round" stroke-dasharray="170 57"/><circle cx="76" cy="24" r="9" fill="var(--ponto)"/></svg></div>
+ <h2>Comece pelo que importa hoje.</h2><p>Leva menos de um minuto.</p>
+ <a class="btn p lg" href="/entrar/?modo=cadastro">Criar minha conta</a><p class="note" style="margin-top:14px">Seu app de cuidados do dia a dia.</p>
+</div></div>
+</main>
+
+<footer><div class="wrap">
+ <div><a href="/" class="logo wm"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36" fill="none" stroke="var(--tinta)" stroke-width="14" stroke-linecap="round" stroke-dasharray="170 57"/><circle cx="76" cy="24" r="9" fill="var(--ponto)"/></svg><span>rotino</span></a><p class="sub">Sua rotina em um só lugar.</p><p class="foot-c">© 2026 Rotino</p></div>
+ <ul><li><a href="#como">Como funciona</a></li><li><a href="#recursos">Recursos</a></li><li><a href="#faq">Perguntas</a></li><li><a href="/entrar/">Entrar</a></li><li><a href="https://github.com/niikerugif" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>GitHub</a></li></ul>
+</div></footer>
+<script src="/assets/config.js"></script>
+<script src="/assets/site.js"></script>
+<script src="/assets/pwa.js"></script></body></html>

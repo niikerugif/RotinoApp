@@ -134,7 +134,8 @@ function serve(req, res, url) {
   try { if (fs.statSync(file).isDirectory()) file = path.join(file, "index.html"); } catch { return fail(res, 404, "not found"); }
   if (!fs.existsSync(file)) return fail(res, 404, "not found");
   const ext = path.extname(file), h = { "Content-Type": MIME[ext] || "application/octet-stream", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin" };
-  h["Cache-Control"] = file.endsWith("sw.js") || ext === ".html" ? "no-cache" : "public, max-age=3600";
+  // html, js e css sempre conferem com o servidor (para o site novo aparecer logo após um deploy); imagens e fontes ficam em cache.
+  h["Cache-Control"] = [".html", ".js", ".mjs", ".css", ".webmanifest"].includes(ext) ? "no-cache" : "public, max-age=3600";
   res.writeHead(200, h); fs.createReadStream(file).pipe(res);
 }
 

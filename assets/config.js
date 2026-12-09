@@ -1,8 +1,7 @@
 // Configuração do Rotino. Este é o único arquivo que você edita para conectar um backend.
 // Sem backend preenchido, o login fica indisponível e o app não abre.
-// Nada aqui é segredo: a chave "anon" do Supabase e o Client ID do Google são públicos por design.
+// Nada aqui é segredo: o Client ID do Google é público por design.
 window.ROTINO_CONFIG = {
-  // "supabase" (padrão) ou "api" (servidor próprio, ver server/README.md)
   provider: "api",
 
   // provider "api" (servidor em server/, hospedado na Upbase junto com o site)

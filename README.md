@@ -73,12 +73,7 @@ python3 -m http.server 3000
 
 Abra `http://localhost:3000`. Sem backend configurado em assets/config.js, o login fica indisponível.
 
-Para ter contas e sincronizar entre aparelhos, escolha um backend em [`assets/config.js`](assets/config.js):
-
-- **Supabase**: login com e-mail e Google, banco Postgres, sem servidor para manter.
-- **Servidor próprio** (pasta [`server/`](server)): Node sem dependências, login com e-mail e Google, e o banco que você quiser (arquivo, SQLite ou o seu, por um adaptador pequeno).
-
-E hospede onde preferir: Vercel, Netlify, Cloudflare Pages, GitHub Pages, Docker ou uma VPS. O passo a passo de cada caso está no [GUIA-DEPLOY.md](GUIA-DEPLOY.md).
+Para ter contas e sincronizar entre aparelhos, o app usa o servidor da pasta [`server/`](server): Node, login com e-mail e Google, e banco Postgres (ou arquivo/SQLite para testes). A hospedagem é na Upbase, com o `Dockerfile` da raiz.
 
 ## Estrutura
 
@@ -88,9 +83,8 @@ entrar/               login e cadastro
 app/                  o app
 assets/               estilos, scripts, ícones e logos
   config.js           único arquivo que você edita
-  backend.js          camada que fala com Supabase ou com a API própria
-server/               servidor opcional (Node, sem dependências)
-supabase/schema.sql   tabela e regras de segurança do Supabase
+  backend.js          camada que fala com a API própria
+server/               servidor (Node) com store Postgres
 manifest.webmanifest  instalação como app
 sw.js                 funcionamento offline da casca do app
 docs/                 imagens deste README

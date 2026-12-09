@@ -1,6 +1,6 @@
 # Servidor do Rotino
 
-Servidor opcional para quem não quer usar o Supabase. Sem dependências, só Node 20 ou mais novo.
+Servidor do Rotino. Node 20 ou mais novo; só o store Postgres usa uma dependência (`pg`).
 Faz três coisas: cadastro e login por e-mail e senha, login com Google, e guardar os dados de cada pessoa.
 
 ```
@@ -57,6 +57,6 @@ Se preferir escrever o seu backend em outra linguagem, é só seguir isto. Tudo 
 
 ## O que este servidor não faz
 
-- Não envia e-mail: não há confirmação de cadastro, "esqueci a senha" nem link mágico. Esses botões somem da tela de entrada no modo `api`. Para isso, use o Supabase ou acrescente um serviço de e-mail.
+- Não envia e-mail: não há confirmação de cadastro, "esqueci a senha" nem link mágico. Esses botões somem da tela de entrada no modo `api`. Para isso, acrescente um serviço de e-mail.
 - O limite de tentativas de login fica na memória do processo (20 a cada 15 minutos por IP). Atrás de um proxy, configure o proxy para repassar o IP real ou limite lá.
 - Sem HTTPS próprio. Use o do host ou um proxy (Caddy, Nginx, Cloudflare).

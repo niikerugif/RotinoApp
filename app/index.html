@@ -453,6 +453,19 @@ button,.pill,.fchip,.payopt,.iconbtn{transition:transform .15s,background .2s,bo
 .sub>.bkdot{margin-left:8px;margin-right:0}
 .fchip .bkdot{margin-right:0}
 .hd h2.bkh .bkdot{width:12px;height:12px;margin-left:10px;margin-right:0}
+.salbox{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:14px;padding:14px 16px;border:1.5px solid var(--green);border-radius:18px}
+.salbox .fld{flex:1 1 200px;margin:0}
+.salbox .sub{flex:1 1 100%}
+.inrow{margin-top:12px}
+.inbox{display:flex;flex-wrap:wrap;gap:8px}
+.inbox input{flex:1 1 140px;min-width:0}
+.impfile.wide{grid-column:1/-1}
+.ocredit{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto;padding-right:2px}
+.ocrow{display:grid;grid-template-columns:minmax(0,1fr) 92px 142px 34px;gap:6px;align-items:center}
+.ocrow input{min-width:0;padding:8px 10px;min-height:38px;font-size:14px}
+.ocrow.off{opacity:.45}
+@media (max-width:620px){ .ocrow{grid-template-columns:minmax(0,1fr) 96px 34px;padding-bottom:8px;border-bottom:1px solid var(--line)} .ocrow input[type=date]{grid-column:1/3;grid-row:2} .ocrow .x{grid-column:3;grid-row:1} }
+.ocrbox{display:flex;flex-direction:column;gap:10px;padding:14px 2px}
 .fhandle{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:30px;margin:0 0 12px;padding:4px 12px;border-radius:12px;color:var(--mute);font-size:12.5px;font-weight:600;cursor:pointer;transition:background .2s,color .2s,min-height .2s}
 .fhandle .grip{width:28px;height:4px;border-radius:4px;background:var(--line2);transition:width .2s,background .2s}
 .fhandle:hover,.fhandle:focus-visible{background:var(--tile);color:var(--ink);min-height:38px}
@@ -755,10 +768,19 @@ function merge(incoming){
 async function init(){
   try{ await init0(); } finally { appReady = true; trySplash(); }
 }
+/* arquivos ou prints compartilhados de outro app: o service worker guarda e aqui a gente pega */
+async function takeShared(){
+  try{
+    const cache = await caches.open("rotino-share"), keys = await cache.keys(), files = [];
+    for(const k of keys){ const r = await cache.match(k); const b = await r.blob(); files.push(new File([b], decodeURIComponent(r.headers.get("x-name")||"fatura"), {type:b.type})); await cache.delete(k); }
+    if(files.length){ ui.tab = "fatura"; ui.panel = "file"; render(); impFiles(files); }
+  }catch(e){}
+}
 /* Rotino na lista "Compartilhar" do Android: o app da loja manda o link e a meta nova abre pronta */
 function handleShare(){
   try{
     const q = new URLSearchParams(location.search), title = q.get("title")||"", text = q.get("text")||"", url = q.get("url")||"";
+    if(q.has("shared")){ history.replaceState(null, "", location.pathname); takeShared(); return; }
     if(!(title||text||url)) return;
     history.replaceState(null, "", location.pathname);
     const m = (url+" "+text+" "+title).match(/https?:\/\/[^\s<>"]+/);
@@ -1284,12 +1306,16 @@ function render(){
 /* separa o que é novo do que já está no app. Duas compras iguais no mesmo dia continuam sendo duas. */
 function impPlan(){
   const pool = {}, ids = new Set(), key = (bill, r) => bill+"|"+r.date+"|"+norm(r.name)+"|"+Number(r.value).toFixed(2);
+  const matched = new Set();
   S.fin.spend.forEach(x=>{ const k = key(billOf(x), x); pool[k] = (pool[k]||0)+1; if(x.fitid) ids.add(billOf(x)+"|"+x.fitid+"|"+Number(x.value).toFixed(2)); });
   return (ui.imp||[]).map(f=>{
     if(!f.res.ok) return {f, fresh:[], dup:0, total:0};
     const used = {}, added = {}, fresh = []; let dup = 0;
     f.res.rows.forEach(r=>{ const k = key(f.month, r), id = r.fitid ? f.month+"|"+r.fitid+"|"+Number(r.value).toFixed(2) : "";
       if((id && ids.has(id)) || (pool[k]||0) > (used[k]||0)){ used[k] = (used[k]||0)+1; dup++; return; }
+      /* o nome no print costuma vir um pouco diferente do nome no arquivo */
+      const near = S.fin.spend.find(x=>!matched.has(x.id) && (f.res.print || x.src==="print") && billOf(x)===f.month && Math.abs(x.value - r.value) < 0.005 && Math.abs(new Date(x.date) - new Date(r.date)) <= 864e5);
+      if(near){ matched.add(near.id); dup++; return; }
       added[k] = (added[k]||0)+1; fresh.push(r); });
     Object.keys(added).forEach(k=>{ pool[k] = (pool[k]||0)+added[k]; });
     fresh.forEach(r=>{ if(r.fitid) ids.add(f.month+"|"+r.fitid+"|"+Number(r.value).toFixed(2)); });
@@ -1298,10 +1324,11 @@ function impPlan(){
 }
 function impHtml(){
   const head = `<div class="hd"><h2>Enviar fatura</h2><button class="x" data-panel="" aria-label="Fechar">×</button></div>`;
-  const pickBtn = (label) => `<label class="impdrop">${label}<input type="file" id="fat-files" multiple accept=".csv,.ofx,.qfx,.txt,text/csv"></label>`;
+  const pickBtn = (label) => `<label class="impdrop">${label}<input type="file" id="fat-files" multiple accept=".csv,.ofx,.qfx,.txt,text/csv,image/*"></label>`;
+  if(ui.ocr) return `<div class="card impcard" style="margin-bottom:14px">${head}<div class="ocrbox" role="status" aria-live="polite"><div class="sub" id="ocr-st">${esc(ui.ocr)}</div><div class="bar"><i id="ocr-bar" style="width:${ui.ocrPct||3}%"></i></div></div></div>`;
   if(!ui.imp || !ui.imp.length) return `<div class="card impcard" style="margin-bottom:14px">${head}
-    ${pickBtn(`<b>Escolher arquivos</b><span class="sub">ou arraste para cá · CSV ou OFX · pode mandar vários meses de uma vez</span>`)}
-    <details class="more"><summary>Onde baixo a fatura?</summary><div class="sub" style="margin-top:6px">No app ou site do banco, abra o cartão, escolha a fatura e procure <b>Exportar</b>, <b>Baixar</b> ou <b>Salvar planilha</b>. Prefira OFX ou CSV. O arquivo é lido só neste aparelho.</div></details></div>`;
+    ${pickBtn(`<b>Escolher arquivos</b><span class="sub">ou arraste para cá · arquivo CSV ou OFX, ou <b>print</b> da fatura · pode mandar vários de uma vez</span>`)}
+    <details class="more"><summary>Onde baixo a fatura?</summary><div class="sub" style="margin-top:6px">No app ou site do banco, abra o cartão, escolha a fatura e procure <b>Exportar</b>, <b>Baixar</b> ou <b>Salvar planilha</b>. Prefira OFX ou CSV. Para a fatura que ainda está aberta, tire print da lista de compras e envie as imagens. Tudo é lido só neste aparelho.</div></details></div>`;
   const plan = impPlan(), n = plan.reduce((a,p)=>a+p.fresh.length,0), tot = plan.reduce((a,p)=>a+p.total,0);
   const now = mkey(new Date());
   const monthSel = f => { const set = new Set(Array.from({length:28},(_,i)=>shiftMonth(now,3-i))); set.add(f.month); set.add(f.res.month);
@@ -1311,17 +1338,59 @@ function impHtml(){
       const x = `<button type="button" class="x" data-act="impdel" data-id="${f.id}" aria-label="Tirar ${esc(f.name)}">×</button>`;
       if(!r.ok) return `<div class="impfile bad"><div class="impname"><b>${esc(f.name)}</b>${x}</div><div class="sub neg">${esc(r.error)}</div></div>`;
       const notes = [r.payments?`${r.payments} ${r.payments===1?"pagamento ignorado":"pagamentos ignorados"}`:"", dup?`${dup} já ${dup===1?"estava":"estavam"} no app`:"", r.kind==="conta"?"parece extrato da conta: só entram as saídas":""].filter(Boolean);
-      return `<div class="impfile"><div class="impname"><b>${f.card?bankDot(bankInfo(f.card)):""}${esc(f.name)}</b>${x}</div>
+      const edit = r.print ? `<div class="ocredit">${r.rows.map((x,i)=>`<div class="ocrow${fresh.includes(x)?"":" off"}"><input data-ocr="${f.id}" data-i="${i}" data-k="name" value="${esc(x.name)}" aria-label="Nome"><input data-ocr="${f.id}" data-i="${i}" data-k="value" value="${esc(x.value.toFixed(2).replace(".",","))}" inputmode="decimal" aria-label="Valor"><input data-ocr="${f.id}" data-i="${i}" data-k="date" type="date" value="${x.date}" aria-label="Data"><button type="button" class="x" data-act="ocrdel" data-id="${f.id}" data-i="${i}" aria-label="Tirar ${esc(x.name)}">×</button></div>`).join("")}</div>` : "";
+      return `<div class="impfile${r.print?" wide":""}"><div class="impname"><b>${f.card?bankDot(bankInfo(f.card)):""}${esc(f.name)}</b>${x}</div>
         <div class="improw">${monthSel(f)}<input data-impcard="${f.id}" value="${esc(f.card)}" placeholder="Banco ou cartão" aria-label="Banco ou cartão" list="banklist"><datalist id="banklist"><option value="Nubank"><option value="Itaú"><option value="Inter"><option value="Bradesco"><option value="Santander"><option value="Banco do Brasil"><option value="Caixa"><option value="C6"></datalist></div>
         <div class="improw sum"><span>${fresh.length} ${fresh.length===1?"compra nova":"compras novas"}</span><b>${brl(total)}</b></div>
-        <div class="sub">${r.monthFrom==="nome"?"Mês tirado do nome do arquivo.":"O nome não diz o mês: usei a data da última compra. Confira."}${notes.length?" "+esc(notes.join(" · "))+".":""}</div></div>`; }).join("")}</div>
+        ${edit}<div class="sub">${r.print?"Lido do print: confira nomes e valores, a leitura pode errar. Confira também o mês da fatura.":r.monthFrom==="nome"?"Mês tirado do nome do arquivo.":"O nome não diz o mês: usei a data da última compra. Confira."}${notes.length?" "+esc(notes.join(" · "))+".":""}</div></div>`; }).join("")}</div>
     ${pickBtn(`<b>+ Adicionar mais arquivos</b>`).replace('class="impdrop"','class="impdrop small"')}
     <div class="impfoot"><button type="button" class="p" data-act="impgo" ${n?"":"disabled"}>${n?`Importar ${n} ${n===1?"compra":"compras"} · ${brl(tot)}`:"Nada novo para importar"}</button><button type="button" data-act="impcancel">Cancelar</button></div></div>`;
 }
+/* leitura de imagem no próprio aparelho (Tesseract.js, carregado só quando precisa) */
+let ocrLib = null;
+function loadOcr(){
+  return ocrLib || (ocrLib = new Promise((res, rej)=>{
+    if(window.Tesseract) return res(window.Tesseract);
+    const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+    sc.onload = ()=>res(window.Tesseract); sc.onerror = ()=>{ ocrLib = null; sc.remove(); rej(new Error("offline")); };
+    document.head.appendChild(sc);
+  }));
+}
+/* aumenta a imagem e deixa texto escuro em fundo claro (prints em modo escuro são lidos muito melhor assim) */
+async function ocrImage(file){
+  const bmp = await createImageBitmap(file), k = Math.min(3, Math.max(1, 1400/bmp.width)), h = Math.min(bmp.height*k, 9000);
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width*k); c.height = Math.round(h);
+  const g = c.getContext("2d", {willReadFrequently:true}); g.drawImage(bmp, 0, 0, c.width, bmp.height*k);
+  const im = g.getImageData(0,0,c.width,c.height), d = im.data; let sum = 0;
+  for(let i=0;i<d.length;i+=4){ const y = d[i]*.299 + d[i+1]*.587 + d[i+2]*.114; d[i] = d[i+1] = d[i+2] = y; sum += y; }
+  if(sum/(d.length/4) < 115) for(let i=0;i<d.length;i+=4){ d[i] = d[i+1] = d[i+2] = 255 - d[i]; }
+  g.putImageData(im,0,0); return c;
+}
+const ocrStatus = (text, pct) => { ui.ocr = text; ui.ocrPct = pct; const a = $("#ocr-st"), b = $("#ocr-bar"); if(a) a.textContent = text; if(b) b.style.width = pct+"%"; };
+async function readImages(images){
+  let worker = null, i = 0;
+  try{
+    const T = await loadOcr();
+    ocrStatus("Preparando a leitura (na primeira vez demora um pouco)…", 8);
+    worker = await T.createWorker("por", 1, {logger: m=>{ if(m.status==="recognizing text") ocrStatus(`Lendo print ${i+1} de ${images.length}…`, Math.round((i + m.progress)/images.length*90)+8); }});
+    await worker.setParameters({preserve_interword_spaces:"1"});
+    const texts = [];
+    for(; i<images.length; i++){ const r = await worker.recognize(await ocrImage(images[i])); texts.push(r.data.text); }
+    return RotinoFatura.readPrints(texts);
+  }catch(e){ return {ok:false, error: navigator.onLine===false || /offline|fetch|network/i.test(String(e&&e.message)) ? "Sem internet para preparar a leitura do print. Tente de novo conectado." : "Não consegui ler essa imagem. Tente um print mais nítido.", rows:[]}; }
+  finally{ if(worker) worker.terminate().catch(()=>{}); }
+}
 async function impFiles(list){
-  const files = [...list].slice(0,40); if(!files.length || !window.RotinoFatura) return;
-  const read = [];
-  for(const file of files){
+  const files = [...list].slice(0,40); if(!files.length || !window.RotinoFatura || ui.ocr) return;
+  const isImg = f => /^image\//.test(f.type) || /\.(png|jpe?g|webp|heic|bmp)$/i.test(f.name);
+  const images = files.filter(isImg).slice(0,12), read = [];
+  if(images.length){
+    ui.tab = "fatura"; ui.panel = "file"; ui.ocr = "Abrindo o print…"; ui.ocrPct = 3; render();
+    const res = await readImages(images);
+    ui.ocr = "";
+    read.push({id:uid(), name:images.length===1 ? "Print da fatura" : images.length+" prints da fatura", res, month:res.month||ui.month, card:res.bank||""});
+  }
+  for(const file of files.filter(f=>!isImg(f))){
     let res;
     try{ res = file.size > 4e6 ? {ok:false, error:"Arquivo grande demais para ser uma fatura.", rows:[]} : RotinoFatura.read(file.name, await file.arrayBuffer()); }
     catch(e){ res = {ok:false, error:"Não consegui abrir esse arquivo.", rows:[]}; }
@@ -1332,7 +1401,7 @@ async function impFiles(list){
 }
 function impConfirm(){
   const plan = impPlan(), items = [];
-  plan.forEach(({f,fresh})=>fresh.forEach(r=>items.push({id:uid(), name:r.name, value:r.value, date:r.date, cat:S.fin.rules[ruleKey(r.name)]||"", card:(f.card||"").trim().slice(0,30), bill:f.month, ...(r.fitid?{fitid:r.fitid.slice(0,80)}:{})})));
+  plan.forEach(({f,fresh})=>fresh.forEach(r=>items.push({id:uid(), name:r.name, value:r.value, date:r.date, cat:S.fin.rules[ruleKey(r.name)]||"", card:(f.card||"").trim().slice(0,30), bill:f.month, ...(r.fitid?{fitid:r.fitid.slice(0,80)}:{}), ...(f.res.print?{src:"print"}:{})})));
   if(!items.length) return;
   S.fin.spend.push(...items);
   const months = [...new Set(items.map(i=>i.bill))].sort(), auto = items.filter(i=>i.cat).length, ids = new Set(items.map(i=>i.id));
@@ -1823,9 +1892,11 @@ document.addEventListener("click", e=>{
   if(t.dataset.pf!==undefined){ ui.pf = t.dataset.pf; render(); return; }
   if(t.dataset.filter!==undefined){ ui.filter = t.dataset.filter; render(); return; }
   if(t.dataset.panel!==undefined){ ui.panel = ui.panel===t.dataset.panel ? null : (t.dataset.panel||null); ui.imp = null; ui.flash=""; render(); return; }
+  if(t.dataset.act==="addin"){ ui.addin = !ui.addin; render(); if(ui.addin){ const i = document.querySelector('form[data-form="homein"] input'); if(i) i.focus(); } return; }
   if(t.dataset.act==="fbank"){ ui.fbank = t.dataset.k || ""; render(); return; }
   if(t.dataset.act==="impgo"){ impConfirm(); return; }
   if(t.dataset.act==="impcancel"){ ui.imp = null; ui.panel = null; render(); return; }
+  if(t.dataset.act==="ocrdel"){ const f = (ui.imp||[]).find(x=>x.id===t.dataset.id); if(f){ f.res.rows.splice(+t.dataset.i,1); if(!f.res.rows.length) ui.imp = ui.imp.filter(x=>x!==f); render(); } return; }
   if(t.dataset.act==="impdel"){ ui.imp = (ui.imp||[]).filter(f=>f.id!==t.dataset.id); render(); return; }
   if(t.dataset.cup!==undefined){ const dd = careDay(curDay()); dd.water = Math.max(0,Number(t.dataset.cup))*S.care.cupMl; save(); render(); return; }
   if(t.dataset.water){ const d = careDay(curDay()); d.water = Math.max(0, d.water + Number(t.dataset.water)); save(); render(); return; }
@@ -1979,6 +2050,8 @@ document.addEventListener("submit", e=>{
     ui.panel = added ? null : "paste"; ui.filter = added ? "__none" : ui.filter; if(!added){ render(); return; } }
   if(kind==="cat"){ const n = (fd.name||"").trim(); if(n && !S.fin.cats.includes(n)) S.fin.cats.push(n); }
   if(kind==="sv"){ const v = num(fd.value); if(!v) return; S.fin.sv.dep.push({id:uid(), date:fd.date||today(), value: fd.kind==="out" ? -Math.abs(v) : Math.abs(v), dest:(fd.dest||"").trim()}); }
+  if(kind==="homesal"){ const v = num(fd.value); if(!(v>0)) return; S.fin.income = v; toast("Salário salvo"); }
+  if(kind==="homein"){ const v = num(fd.value); if(!(v>0)) return; const it = {id:uid(), name:(fd.name||"").trim()||"Entrada extra", value:v, date:today()}; S.fin.incomes.push(it); ui.addin = false; toast(`Entrada de ${brl(v)} adicionada`, ()=>{ S.fin.incomes = S.fin.incomes.filter(x=>x.id!==it.id); save(); render(); }); }
   if(kind==="income"){ const v = num(fd.value); if(!v) return; S.fin.incomes.push({id:uid(), name:fd.name.trim(), value:v, date: ui.month===mkey(new Date())?today():ui.month+"-01"}); }
   if(kind==="fixed"){ const v = num(fd.value); if(!v) return; S.fin.fixed.push({id:uid(), name:fd.name.trim(), value:v, day:parseInt(fd.day)||0, cat:fd.cat||""}); }
   if(kind==="wish"){
@@ -2016,6 +2089,9 @@ document.addEventListener("change", e=>{
   if(t.closest && t.closest('form[data-form="wish"]')) queueMicrotask(syncDraft);
   if(t.id==="fat-files"){ const l = [...t.files]; t.value = ""; impFiles(l); return; }
   if(t.dataset && t.dataset.impmonth){ const f = (ui.imp||[]).find(x=>x.id===t.dataset.impmonth); if(f){ f.month = t.value; render(); } return; }
+  if(t.dataset && t.dataset.ocr){ const f = (ui.imp||[]).find(x=>x.id===t.dataset.ocr), r = f && f.res.rows[+t.dataset.i]; if(r){ const k = t.dataset.k;
+      if(k==="value"){ const v = RotinoFatura.money(t.value); if(isFinite(v) && v) r.value = v; } else if(k==="name"){ if(t.value.trim()) r.name = t.value.trim().slice(0,80); } else if(t.value) r.date = t.value;
+      setTimeout(render, 0); } return; }
   if(t.dataset && t.dataset.impcard){ const f = (ui.imp||[]).find(x=>x.id===t.dataset.impcard); if(f){ f.card = t.value; render(); } return; }
   if(t.id==="pf-name"){ setProfName(t.value); return; }
   if(t.name==="mode" && t.dataset && t.dataset.plan){ const f = t.closest("form"), [n,pv] = t.dataset.plan.split("|"); if(f && f.elements["n"]){ f.elements["n"].value = n; f.elements["pv"].value = fv(+pv); f.elements["n"].dataset.auto = f.elements["pv"].dataset.auto = "0"; if(ui.wd){ ui.wd.n = +n; ui.wd.pv = +pv; ui.wd.mode = "parcelado"; } updateWishSum(); } return; }
@@ -2180,7 +2256,15 @@ function spendToday(c){
   if(left <= 0) return `<div class="today neg"><div><div class="sub">Pode gastar hoje</div><div class="big">${brl0(0)}</div></div><div class="sub">Este mês já passou ${brl0(-left)} do que sobra${c.save?", contando o que você planejou guardar":""}.</div></div>`;
   return `<div class="today"><div><div class="sub">Pode gastar hoje</div><div class="big">${brl0(left/rest)}</div></div><div class="sub">Sobram ${brl0(left)} para ${rest} ${rest===1?"dia":"dias"}${c.save?`, já tirando ${brl0(c.save)} das compras planejadas`:""}.</div></div>`;
 }
-function wMes(){ const {now,c} = hctx(); return `<div class="card"><div class="hd"><h2>${esc(monthName(now))}</h2><span class="sub">${c.income?`juntando ${brl0(c.save)}/mês · livre ${brl0(c.afterSave)}`:"comece na aba Dinheiro"}</span></div>${spendToday(c)}${triTiles(c)}</div>`; }
+/* no Início: informar o salário (enquanto não houver) e registrar o dinheiro que entrou, sem ir até a aba Dinheiro */
+function incomeHtml(){
+  const sal = !S.fin.income ? `<form data-form="homesal" class="salbox"><label class="fld">Quanto é seu salário por mês?<input name="value" inputmode="decimal" placeholder="Ex.: 3.500,00" required></label><button class="p">Salvar</button><div class="sub">Vale para todo mês. Dá para mudar depois na aba Dinheiro.</div></form>` : "";
+  const add = ui.addin
+    ? `<form data-form="homein" class="inbox"><input name="value" inputmode="decimal" placeholder="Valor (R$)" aria-label="Valor que entrou" required><input name="name" placeholder="De onde? (Pix, freela, bônus…)" aria-label="De onde veio" maxlength="40"><button class="p">Adicionar</button><button type="button" data-act="addin">Cancelar</button></form>`
+    : `<button type="button" class="sm addin" data-act="addin">+ Entrou dinheiro</button>`;
+  return sal + `<div class="inrow">${add}</div>`;
+}
+function wMes(){ const {now,c} = hctx(); return `<div class="card"><div class="hd"><h2>${esc(monthName(now))}</h2><span class="sub">${c.income?`juntando ${brl0(c.save)}/mês · livre ${brl0(c.afterSave)}`:"informe quanto entra para começar"}</span></div>${spendToday(c)}${triTiles(c)}${incomeHtml()}</div>`; }
 function wAneis(){
   const cr = S.care, d = careDay(curDay()), cups = cupsOf(d), plan = cr.plan, pdone = planDone(d), habDone = cr.habits.filter(h=>d.habits[h.id]).length;
   return `<div class="card"><div class="hd"><h2>Hoje eu preciso…</h2><span class="sub">${habDone}/${cr.habits.length} hábitos</span></div><div class="rings">

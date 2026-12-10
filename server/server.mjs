@@ -152,6 +152,8 @@ http.createServer(async (req, res) => {
     if (req.method === "OPTIONS") { res.writeHead(204, cors); return res.end(); }
     return api(req, res, url, cors);
   }
+  // "Compartilhar" antes de o service worker estar ativo: só abre o app (o servidor não recebe o arquivo)
+  if (SERVE && req.method === "POST" && url.pathname === "/app/share") { req.resume(); res.writeHead(303, { Location: "/app/" }); return res.end(); }
   if (SERVE && (req.method === "GET" || req.method === "HEAD")) return serve(req, res, url);
   fail(res, 404, "not found");
 }).listen(PORT, () => console.log(`Rotino em http://localhost:${PORT}  (store: ${env("STORE", "file")}, estático: ${SERVE ? "sim" : "não"}, Google: ${GOOGLE_ID ? "sim" : "não"})`));

@@ -190,7 +190,60 @@
     return { ok: true, error: "", bank: detectBank(name, text, p), kind: p.kind, month: month, monthFrom: from, rows: rows, payments: payments, credits: credits };
   }
 
-  var api = { read: read, monthFromName: monthFromName, money: money, bank: bank };
+  /* ---- prints da fatura: interpreta o texto que a leitura de imagem devolveu ---- */
+  var ABREV = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  var LIXO = /(^|\s)(total|limite|disponivel|vencimento|vence|fechamento|fecha em|fatura (atual|aberta|fechada|anterior|de)|melhor dia|pagar fatura|saldo|lancamentos futuros|parcelar fatura|ajustar limite|buscar|resumo)(\s|$|:)/;
+  var VALOR = /(-\s*)?(?:r\s?[$s5]\s*)?(-\s*)?(\d{1,3}(?:[.\s]\d{3})*|\d+)\s?,\s?(\d{2})(?!\d)/i;
+  function readDate(line, now) {
+    var n = norm(line), m, d, mo, y, t;
+    var mk = function (d, mo, y) { if (!(d >= 1 && d <= 31 && mo >= 1 && mo <= 12)) return ""; if (!y) { y = now.getFullYear(); if (mo > now.getMonth() + 2) y--; } return y + "-" + pad(mo) + "-" + pad(d); };
+    if ((m = n.match(/^(hoje|ontem)\b/))) { t = new Date(now.getTime() - (m[1] === "ontem" ? 864e5 : 0)); return { date: mk(t.getDate(), t.getMonth() + 1, t.getFullYear()), len: m[0].length }; }
+    if ((m = n.match(/^(\d{1,2})\s?\/\s?(\d{1,2})(?:\s?\/\s?(\d{2,4}))?(?!\d)/))) { y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : 0; d = mk(+m[1], +m[2], y); if (d) return { date: d, len: m[0].length }; }
+    if ((m = n.match(/^(\d{1,2})\s*(?:de\s+)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?(?:\s*(?:de\s+)?(20\d{2}))?/))) { mo = ABREV.indexOf(m[2]) + 1; d = mk(+m[1], mo, m[3] ? +m[3] : 0); if (d) return { date: d, len: m[0].length }; }
+    return null;
+  }
+  var clean = function (t) { return t.replace(/[|•·>»›<_=~]+/g, " ").replace(/\s+/g, " ").replace(/^[^A-Za-zÀ-ú0-9*]+|[^A-Za-zÀ-ú0-9*)\/]+$/g, "").trim(); };
+  function printRows(text, now) {
+    var rows = [], date = "", pending = "";
+    String(text || "").split(/\r?\n/).forEach(function (raw) {
+      var line = raw.trim(); if (!line) return;
+      var dt = readDate(line, now);
+      if (dt) { date = dt.date; line = line.slice(dt.len).replace(/^[\s,\-–]+/, ""); if (!line) return; }
+      var pm = norm(line).match(/^(?:em\s+)?(?:parcela\s+)?(\d{1,2})\s*(?:\/|de)\s*(\d{1,2})$/) || norm(line).match(/^parcela\s+(\d{1,2})\s*(?:\/|de)\s*(\d{1,2})/);
+      if (pm && rows.length && !VALOR.test(line)) { rows[rows.length - 1].name += " " + pm[1] + "/" + pm[2]; return; }
+      var v = line.match(VALOR);
+      if (!v) { var t = clean(line); if (/[A-Za-zÀ-ú]{2}/.test(t) && !LIXO.test(norm(t))) pending = t; else if (LIXO.test(norm(t))) pending = ""; return; }
+      var name = clean(line.slice(0, v.index) + " " + line.slice(v.index + v[0].length));
+      if (!/[A-Za-zÀ-ú]{2}/.test(name)) name = pending;
+      pending = "";
+      if (!name || LIXO.test(norm(name)) || PAGAMENTO.test(norm(name))) return;
+      var value = parseFloat(v[3].replace(/[.\s]/g, "") + "." + v[4]);
+      if (!(value > 0)) return;
+      if (v[1] || v[2] || /estorno/i.test(name)) value = -value;
+      rows.push({ date: date || now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()), name: name.slice(0, 80), value: value, fitid: "" });
+    });
+    return rows;
+  }
+  /* vários prints da mesma lista costumam se sobrepor: cada compra fica na maior quantidade em que apareceu num print só */
+  function readPrints(texts, now) {
+    now = now || new Date();
+    var out = [], have = {};
+    texts.forEach(function (text) {
+      var seen = {};
+      printRows(text, now).forEach(function (r) {
+        var k = r.date + "|" + norm(r.name) + "|" + r.value; seen[k] = (seen[k] || 0) + 1;
+        if (seen[k] > (have[k] || 0)) { have[k] = seen[k]; out.push(r); }
+      });
+    });
+    var b = null, all = norm(texts.join(" "));
+    BANKS.forEach(function (x) { if (!b && ["nubank", "itau", "bradesco", "santander", "mercadopago", "picpay"].indexOf(x.k) >= 0 && x.k !== "nubank" && x.re.test(all)) b = x; });
+    if (!b && /nubank|nu pagamentos|roxinho/.test(all)) b = BANKS[0];
+    if (!out.length) return { ok: false, error: "Não achei compras no print. Tire o print da lista de compras da fatura, com os nomes e valores aparecendo.", rows: [] };
+    var month = now.getFullYear() + "-" + pad(now.getMonth() + 1);
+    return { ok: true, error: "", print: true, bank: b ? b.l : "", kind: "cartao", month: month, monthFrom: "print", rows: out, payments: 0, credits: 0 };
+  }
+
+  var api = { readPrints: readPrints, read: read, monthFromName: monthFromName, money: money, bank: bank };
   root.RotinoFatura = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -140,7 +140,10 @@ a.pill{text-decoration:none}
 .catsel{background:transparent;border:0;border-radius:8px;padding:0 18px 0 0;color:var(--mute);font-size:13px;width:auto;max-width:100%}
 .catsel:focus{outline:1px solid var(--line2)}
 .catsel.none{color:var(--amber)}
-.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.wgrid{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.wgrid>.wc{flex:1 1 260px;min-width:0}
+.wgrid .wc .im{max-height:230px;width:100%}
+.wgrid .wc .im img{width:100%;height:100%;object-fit:cover}
 .wc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
 .wc .im{aspect-ratio:4/3;background:var(--tile);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--mute);overflow:hidden}
 .wc .im img{width:100%;height:100%;object-fit:cover;display:block}
@@ -240,7 +243,8 @@ svg circle{transition:stroke-dashoffset .8s ease}
 @media (max-width:860px){.mbrand{display:block;margin-bottom:10px}}
 /* ===== widgets personalizáveis ===== */
 .wg{--wg-gap:24px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--wg-gap);row-gap:0;grid-auto-rows:1px;align-items:start}
-.wd{container-type:inline-size;position:relative;grid-column:span 6;min-width:0;align-self:start}.wd.g{grid-column:span 12}
+.wd{container-type:inline-size;position:relative;grid-column:span 6;min-width:0;align-self:start;display:flex;flex-direction:column}.wd.g{grid-column:span 12}
+.wd>.card{flex:1 0 auto;margin:0}
 .anim .wd{animation:rise .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
 .wt{display:flex;align-items:center;gap:8px}
 .wbar{position:sticky;top:8px;z-index:20;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line2);border-radius:20px;padding:12px 14px;margin-bottom:20px;box-shadow:var(--sombra,none)}
@@ -483,6 +487,28 @@ button,.pill,.fchip,.payopt,.iconbtn{transition:transform .15s,background .2s,bo
 .compra form:has(input[name=bank][value=__other]:checked) .other{display:block}
 .parcsum{margin:2px 2px 8px;color:var(--green)}
 .parcsum:empty{display:none}
+/* mosaico também nas telas em duas colunas: os lados ficam da mesma altura */
+@media (min-width:861px){ .grid>.card{align-self:stretch!important;margin:0} .grid{gap:18px;align-items:stretch} }
+/* tamanho geral: só os blocos (menu e topo ficam iguais) */
+#app .wg,#app .wgrid,#app>.grid,#app>.card,#app>.sugs{zoom:var(--cardz,1)}
+/* uma janela menor */
+.wd.small>.card{zoom:.8}
+.wd-ctl button.on{background:var(--selecao);color:var(--sobre-selecao)}
+/* cartões de compras */
+.sizebar{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+html[data-wsize=m] #app .wgrid,html[data-wsize=p] #app .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+html[data-wsize=m] .wgrid .wc .im{max-height:140px}
+html[data-wsize=m] .wgrid>.wc{zoom:.86}
+html[data-wsize=p] #app .wgrid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;align-items:start}
+html[data-wsize=p] .wgrid .wc .im{aspect-ratio:16/10;max-height:110px}
+html[data-wsize=p] .wc .bd{padding:10px;gap:5px}
+html[data-wsize=p] .wc b{font-size:14px!important}
+html[data-wsize=p] .wc .price{font-size:17px!important}
+html[data-wsize=p] .wc .wtitle{flex-wrap:wrap}
+/* no pequeno ficam só foto, nome, preço, progresso e as ações principais */
+html[data-wsize=p] .wc .ctag,html[data-wsize=p] .wc .worktime,html[data-wsize=p] .wc .bd>.sub,html[data-wsize=p] .wc .bd>div:has(>.sub:first-child),html[data-wsize=p] .wc .row:has([data-saveinput]),html[data-wsize=p] .wc [data-act="cmptoggle"],html[data-wsize=p] .wc [data-act="wishdrop"]{display:none}
+html[data-wsize=p] .wc .bd .row .sm,html[data-wsize=p] .wc .bd .row .pill{font-size:12px;padding:5px 10px;min-height:32px}
+@media (max-width:860px){ html[data-wsize=m] #app .wgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))} html[data-wsize=p] #app .wgrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .fhandle{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:30px;margin:0 0 12px;padding:4px 12px;border-radius:12px;color:var(--mute);font-size:12.5px;font-weight:600;cursor:pointer;transition:background .2s,color .2s,min-height .2s}
 .fhandle .grip{width:28px;height:4px;border-radius:4px;background:var(--line2);transition:width .2s,background .2s}
 .fhandle:hover,.fhandle:focus-visible{background:var(--tile);color:var(--ink);min-height:38px}
@@ -826,9 +852,9 @@ async function init0(){
       const rts = row ? (Date.parse(row.updated_at)||0) : 0;
       if(row && row.data && row.data.fin && (rts >= lts || !hasLocal)) S = merge(row.data);
       if(!S.profile.name && u.name) S.profile.name = u.name.split(" ")[0];
-      docRef = RotinoCloud.docRef; loaded = true; setStatus("salvo na nuvem"); render(); handleShare();
+      docRef = RotinoCloud.docRef; loaded = true; setStatus("salvo na nuvem"); restoreDraft(); render(); handleShare();
       if(!row || lts > rts) save();
-    }catch(e){ docRef = null; setStatus("sem conexão, salvo neste aparelho"); render(); }
+    }catch(e){ docRef = null; setStatus("sem conexão, salvo neste aparelho"); restoreDraft(); render(); }
   }
 }
 
@@ -1504,7 +1530,7 @@ function viewFatura(){
   ${ui.panel==="file"?impHtml():""}
   ${ui.panel==="paste"?`<div class="card" style="margin-bottom:14px"><div class="hd"><h2>Colar fatura de ${esc(monthName(m))}</h2><button class="x" data-panel="">×</button></div>
     <div class="sub" style="margin-bottom:8px">Copie as linhas da fatura (app ou PDF) e cole abaixo, uma compra por linha, tipo <i>05/12 MERCADO XYZ 123,45</i>. As categorias que você já usou são aplicadas sozinhas.</div>
-    <form data-form="paste"><textarea name="txt" placeholder="05/12 IFOOD *RESTAURANTE 42,90&#10;07/12 UBER TRIP 18,30&#10;…" required></textarea>
+    <form data-form="paste"><textarea name="txt" placeholder="05/12 IFOOD *RESTAURANTE 42,90&#10;07/12 UBER TRIP 18,30&#10;…" required>${esc(ui.paste||"")}</textarea>
     <div class="row" style="margin-top:10px"><input name="card" list="cardlist" placeholder="Cartão (opcional) — ex.: Nubank" class="grow"><datalist id="cardlist">${cards.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><button class="p">Importar</button></div></form></div>`:""}
   ${ui.panel==="add"?compraHtml():""}
 
@@ -1793,6 +1819,7 @@ function viewCompras(){
   ${ui.flash?`<div class="note good" style="margin-bottom:14px">${esc(ui.flash)}</div>`:""}
   ${ui.wf?wishForm():""}
   ${rows.length ? catBar(rows) : ""}
+  ${rows.length ? `<div class="sizebar"><span class="sub">Tamanho dos cartões</span>${segc("wsize", wishSize(), WSIZES, "Tamanho dos cartões")}</div>` : ""}
   ${ws.length?`<div class="wgrid">${ws.map(w=>wishCard(w, now)).join("")}</div>`
     : rows.length ? `<div class="card"><div class="empty">Nenhuma compra com esses filtros. <button type="button" class="lnk" data-act="fclear">Limpar filtros</button></div></div>`
     : `<div class="card"><div class="empty">Sua lista está vazia. Toque em “+ Nova compra” e cole o link do produto.</div></div>`}`;
@@ -1948,13 +1975,14 @@ function learn(item, cat){
 /* ============ eventos ============ */
 document.addEventListener("click", e=>{
   const t = e.target.closest("button"); if(!t) return;
-  if(t.dataset.tab){ const wasHome = t.dataset.tab==="home"; ui.tab = t.dataset.tab; ui.edit=null; ui.sheet=null; ui.flash=""; ui.panel=null; ui.wf=null; render(); window.scrollTo(0,0);
+  if(t.dataset.tab){ const wasHome = t.dataset.tab==="home"; ui.tab = t.dataset.tab; ui.edit=null; ui.sheet=null; ui.flash=""; render(); window.scrollTo(0,0);
     if(wasHome && !matchMedia("(prefers-reduced-motion:reduce)").matches) document.querySelectorAll("#tabs .mk").forEach(m=>{ if(m.getBoundingClientRect().width>0) m.animate([{transform:"rotate(0deg)"},{transform:"rotate(360deg)"}],{duration:900,easing:"cubic-bezier(.65,0,.25,1)"}); }); return; }
   if(t.dataset.go){ ui.edit=null; ui.sheet=null; ui.tab = t.dataset.go; if(t.dataset.filter!==undefined) ui.filter = t.dataset.filter; ui.day = today(); ui.month = mkey(new Date()); ui.flash=""; render(); window.scrollTo(0,0); return; }
   if(t.dataset.pf!==undefined){ ui.pf = t.dataset.pf; render(); return; }
   if(t.dataset.filter!==undefined){ ui.filter = t.dataset.filter; render(); return; }
-  if(t.dataset.panel!==undefined){ ui.panel = ui.panel===t.dataset.panel ? null : (t.dataset.panel||null); ui.imp = null; ui.sp = null; ui.flash=""; render(); compraSum(); return; }
+  if(t.dataset.panel!==undefined){ if(t.dataset.panel===""){ if(ui.panel==="add") ui.sp = null; if(ui.panel==="paste") ui.paste = ""; if(ui.panel==="file") ui.imp = null; } ui.panel = ui.panel===t.dataset.panel ? null : (t.dataset.panel||null); ui.flash=""; render(); compraSum(); return; }
   if(t.dataset.act==="addin"){ ui.addin = !ui.addin; render(); if(ui.addin){ const i = document.querySelector('form[data-form="homein"] input'); if(i) i.focus(); } return; }
+  if(t.dataset.act==="cardz" || t.dataset.act==="wsize"){ try{ localStorage.setItem(t.dataset.act==="cardz"?"rotino-cards":"rotino-wsize", t.dataset.v); }catch(e){} applyCardSize(); segOn(t); render(); return; }
   if(t.dataset.act==="fbank"){ ui.fbank = t.dataset.k || ""; render(); return; }
   if(t.dataset.act==="impgo"){ impConfirm(); return; }
   if(t.dataset.act==="impcancel"){ ui.imp = null; ui.panel = null; render(); return; }
@@ -1992,6 +2020,7 @@ document.addEventListener("click", e=>{
   if(a==="svem"){ S.fin.sv.emMonths = parseInt(t.dataset.n)||6; save(); render(); }
   if(a==="svsim"){ ui.sim = Math.max(0, num($("#sv-sim").value)); render(); }
   if(a==="signout"){
+    draftReady = false; try{ localStorage.removeItem(DRAFT); }catch(e){}
     (async()=>{ try{ localStorage.removeItem(LS); localStorage.removeItem(LS+"-ts"); localStorage.removeItem(LS+"-uid"); await RotinoCloud.signOut(); }catch(e){} location.replace("/entrar/"); })(); return; }
   if(a==="profcolor"){ S.profile = Object.assign({}, S.profile, {color:t.dataset.c}); save(); paintProfile(); return; }
   if(a==="fopen"){ ui.adding = Object.assign({}, ui.adding, {[t.dataset.k]:true}); render(); setTimeout(()=>{ const i = document.querySelector(".adder input:not([type=radio]):not([type=hidden])"); if(i) i.focus(); },30); return; }
@@ -2115,6 +2144,7 @@ document.addEventListener("submit", e=>{
     const have = new Set(S.fin.spend.filter(x=>billOf(x)===ui.month).map(x=>x.date+"|"+norm(x.name)+"|"+x.value)); let added=0, dup=0, auto=0;
     items.forEach(it=>{ const key = it.date+"|"+norm(it.name)+"|"+it.value; if(have.has(key)){ dup++; return; } have.add(key); S.fin.spend.push(it); added++; if(it.cat) auto++; });
     ui.flash = added ? `${added} gastos importados${auto?` (${auto} já categorizados sozinhos)`:""}${dup?`, ${dup} repetidos ignorados`:""}. Agora é só dar categoria aos que faltam.` : "Não achei linhas com valor (ex.: 05/12 MERCADO 123,45). Confira o texto colado.";
+    if(added) ui.paste = "";
     ui.panel = added ? null : "paste"; ui.filter = added ? "__none" : ui.filter; if(!added){ render(); return; } }
   if(kind==="cat"){ const n = (fd.name||"").trim(); if(n && !S.fin.cats.includes(n)) S.fin.cats.push(n); }
   if(kind==="sv"){ const v = num(fd.value); if(!v) return; S.fin.sv.dep.push({id:uid(), date:fd.date||today(), value: fd.kind==="out" ? -Math.abs(v) : Math.abs(v), dest:(fd.dest||"").trim()}); }
@@ -2246,6 +2276,8 @@ const IC = {
   brush:'<path d="M20.5 3.5l-9.2 9.2"/><path d="M12.8 11.2l-2-2"/><path d="M9.6 11.3c-2.5-.5-4.9 1.1-4.9 3.6 0 1.4-.7 2.6-1.9 3.3 3.8 1.5 8.5-.3 8.5-4.2"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 6.5l2.6 1.5M17.2 16l2.6 1.5M4.2 17.5l2.6-1.5M17.2 8l2.6-1.5"/>',
   grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
+  zoomout:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M8 11h6"/>',
+  zoomin:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M8 11h6M11 8v6"/>',
   expand:'<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>',
   shrink:'<path d="M10 4v6H4M14 20v-6h6M10 10L4 4M14 14l6 6"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -2303,7 +2335,7 @@ const defLayout = page => DEF_LAYOUT[page].map(([id,w])=>({id,w}));
 function cleanLayout(arr, page, wds){
   if(!Array.isArray(arr)) return defLayout(page);
   const seen = new Set();
-  return arr.filter(x=>x && typeof x.id==="string" && (WID[x.id] || (wds && wds[x.id])) && !seen.has(x.id) && seen.add(x.id)).map(x=>({id:x.id, w:x.w==="g"?"g":"m"}));
+  return arr.filter(x=>x && typeof x.id==="string" && (WID[x.id] || (wds && wds[x.id])) && !seen.has(x.id) && seen.add(x.id)).map(x=>({id:x.id, w:x.w==="g"?"g":"m", ...(x.z==="p"?{z:"p"}:{})}));
 }
 function cleanWidgets(rw){
   const out = {}; if(!rw || typeof rw!=="object") return out;
@@ -2483,10 +2515,47 @@ function wChecklist(id){
 }
 const WR = {mes:wMes,aneis:wAneis,aguarapida:wAguaRapida,agua:wAgua,atividaderapida:wAtividadeRapida,atividade:wAtividade,planorapido:wPlanoRapido,plano:wPlano,peso:wPeso,perfil:()=>goalsCard(),habitos:wHabitos,notas:wNotas,semana:wSemana,metas:wMetas,guardado:wGuardado,fatura:wFatura,fixas:wFixas,fluxo:wFluxo,categorias:wCategorias};
 
+/* mosaico: os cartões se repartem em colunas e sempre fecham o retângulo, sem buracos.
+   Largos ocupam a fileira toda; a última peça de cada coluna estica até alinhar com a vizinha. */
 function masonry(){
   document.querySelectorAll(".wg").forEach(g=>{
-    const gap = parseFloat(getComputedStyle(g).columnGap) || 24;
-    [...g.children].forEach(w=>{ if(!w.classList.contains("wd")) return; w.style.gridRowEnd = "span "+Math.max(1,Math.ceil(w.offsetHeight + gap)); });
+    const items = [...g.children].filter(w=>w.classList.contains("wd") && !w.classList.contains("lift"));
+    if(!items.length) return;
+    const gap = parseFloat(getComputedStyle(g).columnGap) || 24, W = g.clientWidth;
+    const cols = W >= 1080 ? 3 : W >= 620 ? 2 : 1;
+    /* fileiras: cada largo sozinho; os outros em blocos entre eles */
+    const bands = []; let cur = [];
+    items.forEach(w=>{ if(w.classList.contains("g") && cols > 1){ if(cur.length){ bands.push(cur); cur = []; } bands.push([w]); } else cur.push(w); });
+    if(cur.length) bands.push(cur);
+    /* um largo sem par divide a fileira com o próximo cartão pequeno, quando há três colunas */
+    if(cols===3) for(let i=0;i<bands.length-1;i++){ const a = bands[i], b = bands[i+1]; if(a.length===1 && a[0].classList.contains("g") && !b[0].classList.contains("g")){ a.push(b.shift()); a.wide = true; if(!b.length) bands.splice(i+1,1); } }
+    items.forEach(w=>{ w.style.height = ""; });
+    let row = 1;
+    bands.forEach(band=>{
+      if(band.wide){
+        const [big, small] = band; big.style.gridColumn = "1 / span 8"; small.style.gridColumn = "9 / span 4";
+        const h = Math.ceil(Math.max(big.offsetHeight, small.offsetHeight));
+        band.forEach(w=>{ w.style.gridRow = row+" / span "+h; w.style.height = h+"px"; });
+        row += h + Math.round(gap); return;
+      }
+      const n = Math.min(cols, band.length), span = 12 / n;
+      const columns = Array.from({length:n}, ()=>({h:0, list:[]}));
+      band.forEach((w,i)=>{ const c = columns.reduce((a,b)=>b.h < a.h - 1 ? b : a), x = columns.indexOf(c)*span + 1;
+        w.style.gridColumn = x+" / span "+span; const h = Math.ceil(w.offsetHeight);
+        c.list.push({w, h, top:c.h}); c.h += h + Math.round(gap); });
+      const total = Math.max(...columns.map(c=>c.h)) - Math.round(gap);
+      columns.forEach(c=>{
+        const extra = total - (c.h - Math.round(gap));
+        let grow = c.list.length-1; while(grow >= 0 && c.list[grow].w.classList.contains("small")) grow--;
+        let shift = 0;
+        c.list.forEach((it,i)=>{
+          const h = it.h + (i===grow ? extra : 0);
+          it.w.style.gridRow = (row + it.top + shift)+" / span "+h;
+          if(i===grow && extra > 0){ it.w.style.height = h+"px"; shift += extra; }
+        });
+      });
+      row += total + Math.round(gap);
+    });
   });
 }
 let mRaf = 0, mRO = null;
@@ -2505,21 +2574,31 @@ function renderWidget(id){
 }
 
 /* ---- grade, barra de edição e galeria ---- */
+/* ---- tamanho dos blocos (todos), dos cartões de compras e de cada janela ---- */
+const CARDZ = [["1","Normal"],["0.88","Compacto"],["0.76","Mini"]];
+const WSIZES = [["g","Grandes"],["m","Médios"],["p","Pequenos"]];
+const pref = (key, list, def) => { try{ const v = localStorage.getItem(key); return list.some(x=>x[0]===v) ? v : def; }catch(e){ return def; } };
+const cardZoom = () => pref("rotino-cards", CARDZ, "1");
+const wishSize = () => pref("rotino-wsize", WSIZES, "g");
+function applyCardSize(){ const r = document.documentElement; r.style.setProperty("--cardz", cardZoom()); r.dataset.wsize = wishSize(); }
+applyCardSize();
 function wCtl(x){
   const full = x.w==="g";
   return `<div class="wd-ctl"><button class="wd-grip" data-act="noop" aria-label="Mover ${esc(widTitle(x.id))}. Use as setas do teclado" title="Arrastar">${icon("grip",20,"currentColor",2)}</button>
     <button data-act="wdsize" data-wid="${x.id}" aria-label="${full?"Reduzir para meia largura":"Ampliar para largura total"}" title="${full?"Meia largura":"Largura total"}">${icon(full?"shrink":"expand",18)}</button>
+    <button data-act="wdsmall" data-wid="${x.id}" class="${x.z==="p"?"on":""}" aria-pressed="${x.z==="p"}" aria-label="${x.z==="p"?"Voltar ao tamanho normal":"Diminuir esta janela"}" title="${x.z==="p"?"Tamanho normal":"Diminuir"}">${icon(x.z==="p"?"zoomin":"zoomout",18,"currentColor",2)}</button>
     <button class="del" data-act="wddel" data-wid="${x.id}" aria-label="Remover ${esc(widTitle(x.id))}" title="Remover">${icon("close",18,"currentColor",2.2)}</button></div>`;
 }
 function widgetsHtml(page){
   const edit = ui.edit===page, list = S.layout[page].filter(x=>widOk(x.id));
   if(!list.length) return `<div class="card"><div class="empty" style="text-align:center;padding:28px 0">Nada por aqui ainda. Toque em Personalizar e depois em Adicionar.</div></div>`;
-  return `<div class="wg ${edit?"editing":""}" data-page="${page}">${list.map((x,i)=>`<div class="wd ${x.w==="g"?"g":"m"}" data-wid="${x.id}" style="--i:${i}">${edit?wCtl(x):""}${renderWidget(x.id)}</div>`).join("")}</div>`;
+  return `<div class="wg ${edit?"editing":""}" data-page="${page}">${list.map((x,i)=>`<div class="wd ${x.w==="g"?"g":"m"}${x.z==="p"?" small":""}" data-wid="${x.id}" style="--i:${i}">${edit?wCtl(x):""}${renderWidget(x.id)}</div>`).join("")}</div>`;
 }
 function wBar(page, lead){
   const edit = ui.edit===page;
   if(!edit) return lead ? `<div class="row" style="margin-bottom:16px;align-items:center">${lead}</div>` : "";
-  return `<div class="wbar"><div class="sub" style="flex:1 1 240px">Arraste pelo ícone de pontos para reordenar. Use as setas para trocar o tamanho e o X para remover.</div>
+  return `<div class="wbar"><div class="sub" style="flex:1 1 240px">Arraste pelo ícone de pontos para reordenar. Em cada janela: setas mudam a largura, a lupa diminui e o X remove.</div>
+    <div class="row" style="gap:8px"><span class="sub">Todos os blocos</span>${segc("cardz", cardZoom(), CARDZ, "Tamanho de todos os blocos")}</div>
     <div class="row"><button class="sm" data-act="wdopen">${icon("plus",16)} Adicionar</button><button class="sm" data-act="wdreset">Restaurar padrão</button><button class="p sm" data-act="wdedit">Concluir</button></div></div>`;
 }
 
@@ -2623,6 +2702,7 @@ function profHtml(){
     <div class="cfg-h">Aparência</div>
     <div class="item" style="flex-wrap:wrap"><div class="t"><b>Tema</b><div class="sub">Automático segue o modo claro ou escuro do aparelho.</div></div>${segc("themeset", themeMode(), [["light","Claro"],["dark","Escuro"],["auto","Automático"]], "Tema")}</div>
     <div class="item" style="flex-wrap:wrap"><div class="t"><b>Ocultar valores</b><div class="sub">Esconde os valores em R$ para abrir o app em público. Também pelo olho no topo da tela.</div></div>${segc("hideset", HIDDEN()?"1":"0", [["0","Mostrar"],["1","Ocultar"]], "Ocultar valores")}</div>
+    <div class="item" style="flex-wrap:wrap"><div class="t"><b>Tamanho dos blocos</b><div class="sub">Diminui só os quadros, sem mexer no menu e no topo. Vale neste aparelho.</div></div>${segc("cardz", cardZoom(), CARDZ, "Tamanho dos blocos")}</div>
     <div class="item" style="flex-wrap:wrap"><div class="t"><b>Tamanho no computador</b><div class="sub">Deixa tudo um pouco menor no PC para ver mais coisas de uma vez. Vale só neste computador.</div></div>${segc("zoompc", zoomPcMode(), ZOOMS_PC, "Tamanho no computador")}</div>
     <div class="item" style="flex-wrap:wrap"><div class="t"><b>Tamanho no celular</b><div class="sub">Diminui textos, botões e cartões para caber mais na tela. Vale só neste aparelho.</div></div>${segc("zoomset", zoomMode(), ZOOMS, "Tamanho no celular")}</div>
 
@@ -2691,6 +2771,7 @@ function wdAction(a, t){
   if(a==="wdedit"){ flipRender(()=>{ ui.edit = ui.edit===page ? null : page; ui.sheet = null; render(); }); return true; }
   if(a==="wdopen"){ ui.sheet = page; render(); return true; }
   if(a==="wdclose"){ ui.sheet = null; render(); return true; }
+  if(a==="wdsmall"){ const x = L.find(y=>y.id===id); if(x){ if(x.z==="p") delete x.z; else x.z = "p"; save(); flipRender(render); } return true; }
   if(a==="wdsize"){ const x = L.find(y=>y.id===id); if(x){ x.w = x.w==="g"?"m":"g"; save(); flipRender(render); } return true; }
   if(a==="wddel"){ const s = snap(), title = widTitle(id); S.layout[page] = L.filter(y=>y.id!==id);
     if(S.care.widgets[id] && !S.layout.home.concat(S.layout.care).some(y=>y.id===id)) delete S.care.widgets[id];
@@ -2904,7 +2985,51 @@ const FX = (()=>{
   document.addEventListener("click", e=>{ const t = e.target.closest && e.target.closest('[data-act="theme"]'); if(t && !RM()){ document.documentElement.classList.add("tt"); setTimeout(()=>document.documentElement.classList.remove("tt"), 500); } }, true);
   return {snap, after};
 })();
-{ const _render = render; render = function(){ const b = FX.snap(); _render(); FX.after(b); }; }
+{ const _render = render; let shown = null;
+  render = function(){
+    const b = FX.snap(), same = shown === ui.tab, y = window.scrollY, app = $("#app");
+    const sheets = [...document.querySelectorAll("#profwrap .sheet, #sheetwrap .sheet")].map(el=>[el.parentNode.id, el.scrollTop]);
+    /* os cartões ficam um instante sem altura ao redesenhar; segurar a altura evita a página pular para o topo */
+    if(same && app) app.style.minHeight = app.offsetHeight + "px";
+    _render();
+    if(app) app.style.minHeight = "";
+    if(same && Math.abs(window.scrollY - y) > 1) window.scrollTo({top:y, behavior:"instant"});
+    sheets.forEach(([id, top])=>{ const el = document.querySelector("#"+id+" .sheet"); if(el && top) el.scrollTop = top; });
+    shown = ui.tab;
+    FX.after(b); saveDraft();
+  }; }
+
+/* ============ rascunhos: o que estava sendo preenchido continua lá ao trocar de aba, fechar ou recarregar ============ */
+const DRAFT = "rotino-draft";
+let draftReady = false;
+const draftUser = () => (window.RotinoCloud && RotinoCloud.user && RotinoCloud.user.id) || "";
+function saveDraft(){
+  if(!draftReady) return;
+  try{
+    const sp = ui.sp && (String(ui.sp.name||"").trim() || String(ui.sp.value||"").trim()) ? ui.sp : null;
+    const wish = ui.wf && ui.wd ? {wf:ui.wf, wd:ui.wd} : null;
+    if(!sp && !wish && !ui.paste){ localStorage.removeItem(DRAFT); return; }
+    localStorage.setItem(DRAFT, JSON.stringify({uid:draftUser(), at:Date.now(), wish, sp, paste:ui.paste||"", panel:ui.panel||null}));
+  }catch(e){}
+}
+function restoreDraft(){
+  try{
+    const d = JSON.parse(localStorage.getItem(DRAFT)||"null");
+    if(d && d.uid===draftUser() && Date.now()-d.at < 7*864e5){
+      if(d.wish && d.wish.wd && (d.wish.wf==="new" || S.fin.wishes.some(w=>w.id===d.wish.wf))){ ui.wf = d.wish.wf; ui.wd = Object.assign(newDraft(), d.wish.wd); }
+      if(d.sp) ui.sp = d.sp;
+      if(d.paste) ui.paste = String(d.paste);
+      if((d.panel==="add" && d.sp) || (d.panel==="paste" && d.paste)) ui.panel = d.panel;
+    }
+  }catch(e){}
+  draftReady = true;
+}
+let draftTimer = 0;
+const draftSoon = () => { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 250); };
+document.addEventListener("input", e=>{ if(e.target && e.target.name==="txt" && e.target.closest('form[data-form="paste"]')) ui.paste = e.target.value; draftSoon(); });
+document.addEventListener("change", draftSoon);
+window.addEventListener("pagehide", saveDraft);
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) saveDraft(); });
 
 /* ============ importar do Apple Saúde (export.xml) ============ */
 const AH_TYPES = {Running:"Corrida",Walking:"Caminhada",Hiking:"Caminhada",Cycling:"Bike",Swimming:"Natação",Yoga:"Yoga"};

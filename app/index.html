@@ -46,7 +46,6 @@ html,body{margin:0;background:var(--bg)}
 body{font:400 15px/22px "Poppins","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
-header>.hr{margin-top:4px}
 .insrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
 .insrow .insight{margin-top:0}
 .insrow .pers{margin-left:auto}
@@ -418,6 +417,17 @@ details.more[open]{padding-bottom:14px}
   .pcard input{transition:background .2s,border-color .2s}
 }
 button,.pill,.fchip,.payopt,.iconbtn{transition:transform .15s,background .2s,border-color .2s,color .2s,opacity .2s}
+/* barras que não podem deixar um botão sozinho na linha de baixo */
+.cbar{flex-wrap:nowrap;align-items:flex-start}
+/* quando não cabe, os botões descem e ocupam a linha inteira (nada fica encostado no canto) */
+.mbar>.row{flex:1 1 auto;justify-content:flex-end}
+@media (max-width:520px){ .mbar>.row{flex:1 1 100%} .mbar>.row>button{flex:1 1 0} }
+.ffoot>.row{margin-left:auto}
+.cbar>.row{flex:1 1 auto;min-width:0}
+.cbar>button{flex:none}
+.wtitle{flex-wrap:nowrap;align-items:flex-start}
+.wtitle>b{flex:1 1 auto;min-width:0}
+.wtitle>span{flex:none;flex-wrap:nowrap}
 .fhandle{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:30px;margin:0 0 12px;padding:4px 12px;border-radius:12px;color:var(--mute);font-size:12.5px;font-weight:600;cursor:pointer;transition:background .2s,color .2s,min-height .2s}
 .fhandle .grip{width:28px;height:4px;border-radius:4px;background:var(--line2);transition:width .2s,background .2s}
 .fhandle:hover,.fhandle:focus-visible{background:var(--tile);color:var(--ink);min-height:38px}
@@ -445,17 +455,18 @@ button,.pill,.fchip,.payopt,.iconbtn{transition:transform .15s,background .2s,bo
 .fetchst.ok{color:var(--green)}
 .fetchst.warn{color:var(--amber,#d9a521)}
 a.sm.btnlink{display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
-@media (max-width:860px){
-  header{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start}
-  #head{display:contents}
-  #head .mbrand{grid-column:1/-1}
-  #head h1{grid-column:1;grid-row:2}
-  #head .sub{grid-column:1;grid-row:3}
-  .hr{grid-column:2;grid-row:2/4;align-self:center}
-  #head .insrow{grid-column:1/-1}
-  #head .insight{flex:1 1 200px;width:auto;max-width:none}
-  header>.hr{margin-top:0}
-}
+/* cabeçalho em grade, em qualquer largura: título e botões na mesma linha; aviso do dia e Personalizar ocupam a largura toda */
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:0;align-items:start}
+#head{display:contents}
+#head .mbrand{grid-column:1/-1}
+#head h1{grid-column:1;grid-row:2;min-width:0;overflow-wrap:anywhere}
+#head>.sub{grid-column:1/-1;grid-row:3}
+header>.hr{grid-column:2;grid-row:2;align-self:center;margin-top:0}
+#head .insrow{grid-column:1/-1;grid-row:4}
+.insrow{flex-wrap:nowrap}
+.insrow .insight{flex:0 1 auto;min-width:0;width:auto;max-width:none}
+.insrow .pers{flex:none}
+@media (max-width:360px){ .insrow{flex-wrap:wrap} .insrow .insight{flex:1 1 100%} }
 
 .adder{margin-top:4px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--tile)}
 .lnk{all:unset;cursor:pointer;color:var(--mute);text-decoration:underline;text-underline-offset:3px;font-size:13px;min-height:44px;display:inline-flex;align-items:center}
@@ -1255,7 +1266,7 @@ function viewFatura(){
   const opts = sel => `<option value=""${!sel?" selected":""}>Sem categoria</option>` + f.cats.map(x=>`<option${x===sel?" selected":""}>${esc(x)}</option>`).join("");
   const cards = [...new Set(f.spend.map(x=>x.card).filter(Boolean))];
   return `
-  <div class="row between" style="margin-bottom:14px">${monthNav()}<div class="row"><button class="p" data-panel="paste">Colar fatura</button><button data-panel="add">+ Gasto</button></div></div>
+  <div class="row between mbar" style="margin-bottom:14px">${monthNav()}<div class="row"><button class="p" data-panel="paste">Colar fatura</button><button data-panel="add">+ Gasto</button></div></div>
   ${ui.flash?`<div class="note good" style="margin-bottom:14px">${esc(ui.flash)}</div>`:""}
   ${recHtml()}
   ${ui.panel==="paste"?`<div class="card" style="margin-bottom:14px"><div class="hd"><h2>Colar fatura de ${esc(monthName(m))}</h2><button class="x" data-panel="">×</button></div>
@@ -1486,7 +1497,7 @@ function wishCard(w, now){
   const url = cmp ? "" : safeUrl(w.url);
   const meta = cmp ? `${w.opts.length} produtos para comparar${w.target?` · comprar em ${esc(monthShort(w.target))}/${w.target.slice(0,4)}`:""}` : (w.store?`${esc(w.store)}${w.target?` · comprar em ${esc(monthShort(w.target))}/${w.target.slice(0,4)}`:""}`:(w.target?`comprar em ${esc(monthShort(w.target))}/${w.target.slice(0,4)}`:""));
   return `<div class="wc${w.dropped?" dropped":""}" style="${wOff(w)?"opacity:.55":""}">${im}<div class="bd">
-      <div class="row between"><b style="font-size:17px;overflow-wrap:anywhere">${esc(w.name||"Sem nome")}</b><span class="row" style="gap:6px">${w.dropped?`<span class="tag ok">Desisti</span>`:`<span class="tag ${w.prio||"media"}">${prioLabel(w.prio)}</span>${st?`<span class="tag ${st.c}">${st.t}</span>`:""}`}</span></div>
+      <div class="row between wtitle"><b style="font-size:17px;overflow-wrap:anywhere">${esc(w.name||"Sem nome")}</b><span class="row" style="gap:6px">${w.dropped?`<span class="tag ok">Desisti</span>`:`<span class="tag ${w.prio||"media"}">${prioLabel(w.prio)}</span>${st?`<span class="tag ${st.c}">${st.t}</span>`:""}`}</span></div>
       ${(()=>{ const c = catOfWish(w); return `<div class="ctag">${esc(catLabel(c.cat, c.sub))}</div>`; })()}
       ${meta?`<div class="sub">${meta}</div>`:""}
       ${price}${info}
@@ -1542,7 +1553,7 @@ function viewCompras(){
   const dropped = f.wishes.filter(w=>w.dropped), avoided = dropped.reduce((a,w)=>a+priceOf(w),0);
   const parc = f.wishes.filter(w=>!wOff(w) && w.mode==="parcelado" && instPv(w)).reduce((a,w)=>a+instPv(w),0);
   return `
-  <div class="row between" style="margin-bottom:14px"><div class="row"><span class="pill">juntar/mês: <b style="color:var(--ink)">${brl(c.save)}</b></span>${avoided?`<span class="pill save">você evitou: <b>${brl(avoided)}</b> em ${dropped.length} ${dropped.length===1?"compra":"compras"}</span>`:""}${parc?`<span class="pill">parcelas planejadas: <b style="color:var(--ink)">${brl(parc)}/mês</b></span>`:""}</div><button class="p" data-act="wfnew">+ Nova compra</button></div>
+  <div class="row between cbar" style="margin-bottom:14px"><div class="row"><span class="pill">juntar/mês: <b style="color:var(--ink)">${brl(c.save)}</b></span>${avoided?`<span class="pill save">você evitou: <b>${brl(avoided)}</b> em ${dropped.length} ${dropped.length===1?"compra":"compras"}</span>`:""}${parc?`<span class="pill">parcelas planejadas: <b style="color:var(--ink)">${brl(parc)}/mês</b></span>`:""}</div><button class="p" data-act="wfnew">+ Nova compra</button></div>
   ${(()=>{ const sv = svCalc(now); return sv.tracking ? `<div class="row" style="margin-bottom:12px"><span class="pill">guardado: <b style="color:var(--ink)">${brl(sv.total)}</b></span><span class="pill">reservado nas metas: <b style="color:var(--ink)">${brl(sv.reserved)}</b></span><span class="pill">livre: <b style="color:${sv.free<0?"var(--red)":"var(--green)"}">${brl(sv.free)}</b></span></div>` : ""; })()}
   ${ui.flash?`<div class="note good" style="margin-bottom:14px">${esc(ui.flash)}</div>`:""}
   ${ui.wf?wishForm():""}
@@ -2088,7 +2099,7 @@ function wMetas(){
   const goals = f.wishes.filter(w=>!wOff(w)).sort((a,b)=>(prioRank(a.prio)-prioRank(b.prio))||(a.target||"9").localeCompare(b.target||"9")).slice(0,3);
   return `<div class="card"><div class="hd"><h2>Compras planejadas</h2><button class="sm" data-go="compras">Ver todas</button></div>
       ${goals.length?goals.map(w=>{ const tot=priceOf(w), p = tot?clamp(w.saved/tot*100,0,100):0, st = wishStatus(w), mo = w.target && w.mode!=="parcelado" ? Math.max(0,tot-w.saved)/monthsUntil(w.target,now):0;
-        return `<div class="item"><div style="width:62px">${ring(p,"var(--green)",Math.round(p)+"%","")}</div><div class="t"><b>${esc(w.name)}</b><div class="sub">${tot?`${brl0(w.saved)} de ${brl0(tot)}`:"preço a definir"}${w.target?` · até ${esc(monthShort(w.target))}/${w.target.slice(0,4)}`:""}${mo?` · ${brl0(mo)}/mês`:""}${gp[w.id]&&gp[w.id].date?` · previsto ${esc(monthShort(gp[w.id].date))}/${gp[w.id].date.slice(0,4)}`:""}</div></div><span class="row" style="gap:6px"><span class="tag ${w.prio||"media"}">${prioLabel(w.prio)}</span>${st?`<span class="tag ${st.c}">${st.t}</span>`:""}</span></div>`; }).join(""):`<div class="empty">Adicione uma meta de compra e acompanhe aqui.</div>`}</div>`;
+        return `<div class="item"><div style="width:62px">${ring(p,"var(--green)",Math.round(p)+"%","")}</div><div class="t"><b>${esc(w.name)}</b><div class="sub">${tot?`${brl0(w.saved)} de ${brl0(tot)}`:"preço a definir"}${w.target?` · até ${esc(monthShort(w.target))}/${w.target.slice(0,4)}`:""}${mo?` · ${brl0(mo)}/mês`:""}${gp[w.id]&&gp[w.id].date?` · previsto ${esc(monthShort(gp[w.id].date))}/${gp[w.id].date.slice(0,4)}`:""}</div><span class="row" style="gap:6px;margin-top:6px"><span class="tag ${w.prio||"media"}">${prioLabel(w.prio)}</span>${st?`<span class="tag ${st.c}">${st.t}</span>`:""}</span></div></div>`; }).join(""):`<div class="empty">Adicione uma compra e acompanhe aqui.</div>`}</div>`;
 }
 function wGuardado(){
   const {sv} = hctx();

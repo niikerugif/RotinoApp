@@ -466,6 +466,23 @@ button,.pill,.fchip,.payopt,.iconbtn{transition:transform .15s,background .2s,bo
 .ocrow.off{opacity:.45}
 @media (max-width:620px){ .ocrow{grid-template-columns:minmax(0,1fr) 96px 34px;padding-bottom:8px;border-bottom:1px solid var(--line)} .ocrow input[type=date]{grid-column:1/3;grid-row:2} .ocrow .x{grid-column:3;grid-row:1} }
 .ocrbox{display:flex;flex-direction:column;gap:10px;padding:14px 2px}
+.compra form{display:flex;flex-direction:column}
+.compra .cfields{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
+.compra .cfields>.fld{flex:1 1 140px;min-width:0;margin:0}
+.compra .cfields>.grow2{flex:3 1 220px}
+.compra .fld input,.compra .fld select{width:100%;box-sizing:border-box}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chipr{position:relative;cursor:pointer}
+.chipr input{position:absolute;opacity:0;width:1px;height:1px}
+.chipr span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);font-size:14px;font-weight:600;transition:background .2s,border-color .2s,color .2s}
+.chipr input:checked+span{background:var(--selecao);color:var(--sobre-selecao);border-color:var(--selecao)}
+.chipr input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.compra .parc{display:none;margin:4px 0;padding:12px 14px 6px;border:1px solid var(--line2);border-radius:18px}
+.compra form:has(input[name=pay][value=parcelado]:checked) .parc{display:block}
+.compra .other{display:none;margin-bottom:12px}
+.compra form:has(input[name=bank][value=__other]:checked) .other{display:block}
+.parcsum{margin:2px 2px 8px;color:var(--green)}
+.parcsum:empty{display:none}
 .fhandle{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:30px;margin:0 0 12px;padding:4px 12px;border-radius:12px;color:var(--mute);font-size:12.5px;font-weight:600;cursor:pointer;transition:background .2s,color .2s,min-height .2s}
 .fhandle .grip{width:28px;height:4px;border-radius:4px;background:var(--line2);transition:width .2s,background .2s}
 .fhandle:hover,.fhandle:focus-visible{background:var(--tile);color:var(--ink);min-height:38px}
@@ -1298,10 +1315,57 @@ function render(){
   document.querySelectorAll(".pbtn").forEach(b=>{ b.innerHTML = avatar(36); });
   if(ui.tab==="home"||ui.tab==="care") masonryInit();
   { const eb = $("#eye"); if(eb){ const h = HIDDEN(); eb.innerHTML = icon(h?"eyeoff":"eye",20,"currentColor",1.9); eb.setAttribute("aria-pressed", String(h)); eb.setAttribute("aria-label", h?"Mostrar valores":"Ocultar valores"); eb.title = h?"Mostrar valores":"Ocultar valores"; } }
+  compraSum();
   updateWishSum(); // preços na escolha à vista/parcelado ao abrir o formulário de meta
 }
 
 /* ---- Fatura & gastos ---- */
+/* ---- compra lançada à mão: à vista ou parcelada, fora da fatura importada ---- */
+const BANCOS_FIXOS = ["Nubank","Itaú","Inter","Bradesco","Santander","C6"];
+function compraHtml(){
+  const d = ui.sp || (ui.sp = {name:"", value:"", pay:"avista", n:"2", valmode:"total", start:"1", bank:"", other:"", cat:"", date: ui.month===mkey(new Date())?today():ui.month+"-01", month: ui.month});
+  const used = [...new Set(S.fin.spend.map(x=>x.card).filter(Boolean))];
+  const banks = [...new Set([...used.map(c=>bankInfo(c).l), ...BANCOS_FIXOS])].slice(0,10);
+  const radio = (name, val, label, extra) => `<label class="chipr"><input type="radio" name="${name}" value="${esc(val)}" ${d[name]===val?"checked":""}><span>${extra||""}${esc(label)}</span></label>`;
+  const months = Array.from({length:16},(_,i)=>shiftMonth(mkey(new Date()),3-i)); if(!months.includes(d.month)) months.push(d.month); months.sort().reverse();
+  return `<div class="card compra" style="margin-bottom:14px"><div class="hd"><h2>Nova compra</h2><button class="x" data-panel="" aria-label="Fechar">×</button></div>
+    <form data-form="spend">
+      <div class="cfields"><label class="fld grow2">O que comprou?<input name="name" value="${esc(d.name)}" placeholder="Ex.: Geladeira, almoço…" maxlength="70" required></label>
+        <label class="fld">Valor (R$)<input name="value" value="${esc(d.value)}" placeholder="0,00" inputmode="decimal" required></label></div>
+      <div class="chips" role="radiogroup" aria-label="Forma de pagamento">${radio("pay","avista","À vista")}${radio("pay","parcelado","Parcelado")}</div>
+      <div class="parc">
+        <div class="cfields"><label class="fld">Em quantas vezes<input name="n" value="${esc(d.n)}" type="number" inputmode="numeric" min="2" max="48"></label>
+          <label class="fld">Esta fatura é a parcela<input name="start" value="${esc(d.start)}" type="number" inputmode="numeric" min="1" max="48"></label></div>
+        <div class="sub" style="margin:2px 2px 6px">O valor que digitei é:</div>
+        <div class="chips" role="radiogroup" aria-label="O valor digitado é">${radio("valmode","total","O total da compra")}${radio("valmode","parcela","De cada parcela")}</div>
+        <div class="sub parcsum" id="parcsum" aria-live="polite"></div>
+      </div>
+      <div class="sub" style="margin:10px 2px 6px">Em qual banco ou cartão?</div>
+      <div class="chips" role="radiogroup" aria-label="Banco">${banks.map(b=>radio("bank",b,b,bankDot(bankInfo(b)))).join("")}${radio("bank","__money","Dinheiro ou Pix")}${radio("bank","__other","Outro")}</div>
+      <input name="other" class="other" value="${esc(d.other)}" placeholder="Nome do banco ou cartão" maxlength="30" aria-label="Nome do banco ou cartão">
+      <div class="cfields"><label class="fld">Categoria<select name="cat"><option value="">Sem categoria</option>${S.fin.cats.map(c=>`<option${c===d.cat?" selected":""}>${esc(c)}</option>`).join("")}</select></label>
+        <label class="fld">Data da compra<input name="date" type="date" value="${esc(d.date)}"></label>
+        <label class="fld">Entra na fatura de<select name="month">${months.map(m=>`<option value="${m}"${m===d.month?" selected":""}>${esc(monthName(m))}</option>`).join("")}</select></label></div>
+      <div class="row" style="margin-top:14px"><button class="p" style="flex:1 1 200px">Adicionar compra</button></div>
+    </form></div>`;
+}
+/* parcelas que a compra vai gerar: da parcela atual até a última, uma por mês */
+function parcelas(d){
+  const v = num(d.value); if(!(v>0)) return null;
+  if(d.pay!=="parcelado") return {n:1, start:1, list:[v], per:v, total:v};
+  const n = clamp(parseInt(d.n)||2, 2, 48), start = clamp(parseInt(d.start)||1, 1, n);
+  const cents = Math.round(v*100), each = d.valmode==="parcela" ? cents : Math.floor(cents/n), rest = d.valmode==="parcela" ? 0 : cents - each*n;
+  const all = Array.from({length:n},(_,i)=>(each + (i===0 ? rest : 0))/100);
+  return {n, start, list:all.slice(start-1), per:each/100, total:all.reduce((a,x)=>a+x,0)};
+}
+function compraSum(){
+  const el = $("#parcsum"), d = ui.sp; if(!el || !d) return;
+  const p = d.pay==="parcelado" ? parcelas(d) : null;
+  el.textContent = p ? `${p.n}× de ${brl(p.per)} = ${brl(p.total)}. ${p.list.length===1?"Falta só esta parcela.":`Lanço ${p.list.length} parcelas, de ${monthName(d.month)} até ${monthName(shiftMonth(d.month, p.list.length-1))}.`}` : "";
+}
+function compraDraft(form){ Object.assign(ui.sp || {}, Object.fromEntries(new FormData(form))); compraSum(); }
+document.addEventListener("input", e=>{ const f = e.target.closest && e.target.closest('form[data-form="spend"]'); if(f) compraDraft(f); });
+document.addEventListener("change", e=>{ const f = e.target.closest && e.target.closest('form[data-form="spend"]'); if(f) compraDraft(f); });
 /* ---- enviar faturas (CSV/OFX), várias de uma vez ---- */
 /* separa o que é novo do que já está no app. Duas compras iguais no mesmo dia continuam sendo duas. */
 function impPlan(){
@@ -1314,7 +1378,7 @@ function impPlan(){
     f.res.rows.forEach(r=>{ const k = key(f.month, r), id = r.fitid ? f.month+"|"+r.fitid+"|"+Number(r.value).toFixed(2) : "";
       if((id && ids.has(id)) || (pool[k]||0) > (used[k]||0)){ used[k] = (used[k]||0)+1; dup++; return; }
       /* o nome no print costuma vir um pouco diferente do nome no arquivo */
-      const near = S.fin.spend.find(x=>!matched.has(x.id) && (f.res.print || x.src==="print") && billOf(x)===f.month && Math.abs(x.value - r.value) < 0.005 && Math.abs(new Date(x.date) - new Date(r.date)) <= 864e5);
+      const near = S.fin.spend.find(x=>!matched.has(x.id) && (f.res.print || x.src==="print" || x.src==="manual") && billOf(x)===f.month && Math.abs(x.value - r.value) < 0.005 && (Math.abs(new Date(x.date) - new Date(r.date)) <= 864e5 || (x.inst && r.name.includes(x.inst))));
       if(near){ matched.add(near.id); dup++; return; }
       added[k] = (added[k]||0)+1; fresh.push(r); });
     Object.keys(added).forEach(k=>{ pool[k] = (pool[k]||0)+added[k]; });
@@ -1434,7 +1498,7 @@ function viewFatura(){
   const opts = sel => `<option value=""${!sel?" selected":""}>Sem categoria</option>` + f.cats.map(x=>`<option${x===sel?" selected":""}>${esc(x)}</option>`).join("");
   const cards = [...new Set(f.spend.map(x=>x.card).filter(Boolean))];
   return `
-  <div class="row between mbar" style="margin-bottom:14px">${monthNav()}<div class="row"><button class="p" data-panel="file">Enviar fatura</button><button data-panel="paste">Colar</button><button data-panel="add">+ Gasto</button></div></div>
+  <div class="row between mbar" style="margin-bottom:14px">${monthNav()}<div class="row"><button class="p" data-panel="file">Enviar fatura</button><button data-panel="paste">Colar</button><button data-panel="add">+ Compra</button></div></div>
   ${ui.flash?`<div class="note good" style="margin-bottom:14px">${esc(ui.flash)}</div>`:""}
   ${recHtml()}
   ${ui.panel==="file"?impHtml():""}
@@ -1442,9 +1506,7 @@ function viewFatura(){
     <div class="sub" style="margin-bottom:8px">Copie as linhas da fatura (app ou PDF) e cole abaixo, uma compra por linha, tipo <i>05/12 MERCADO XYZ 123,45</i>. As categorias que você já usou são aplicadas sozinhas.</div>
     <form data-form="paste"><textarea name="txt" placeholder="05/12 IFOOD *RESTAURANTE 42,90&#10;07/12 UBER TRIP 18,30&#10;…" required></textarea>
     <div class="row" style="margin-top:10px"><input name="card" list="cardlist" placeholder="Cartão (opcional) — ex.: Nubank" class="grow"><datalist id="cardlist">${cards.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><button class="p">Importar</button></div></form></div>`:""}
-  ${ui.panel==="add"?`<div class="card" style="margin-bottom:14px"><div class="hd"><h2>Novo gasto</h2><button class="x" data-panel="">×</button></div>
-    <form data-form="spend" class="row"><input name="name" placeholder="O quê?" class="grow" required><input name="value" placeholder="Valor" inputmode="decimal" size="8" required>
-    <select name="cat">${opts("")}</select><input name="date" type="date" value="${m===mkey(new Date())?today():m+"-01"}"><input name="card" list="cardlist" placeholder="Cartão" size="10"><datalist id="cardlist">${cards.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><button class="p">Adicionar</button></form></div>`:""}
+  ${ui.panel==="add"?compraHtml():""}
 
   <div class="card" style="margin-bottom:14px"><div class="hd"><h2>Resumo de ${esc(monthName(m))}</h2><span class="sub">entradas, fixos e fatura</span></div>${triTiles(c)}</div>
 
@@ -1891,7 +1953,7 @@ document.addEventListener("click", e=>{
   if(t.dataset.go){ ui.edit=null; ui.sheet=null; ui.tab = t.dataset.go; if(t.dataset.filter!==undefined) ui.filter = t.dataset.filter; ui.day = today(); ui.month = mkey(new Date()); ui.flash=""; render(); window.scrollTo(0,0); return; }
   if(t.dataset.pf!==undefined){ ui.pf = t.dataset.pf; render(); return; }
   if(t.dataset.filter!==undefined){ ui.filter = t.dataset.filter; render(); return; }
-  if(t.dataset.panel!==undefined){ ui.panel = ui.panel===t.dataset.panel ? null : (t.dataset.panel||null); ui.imp = null; ui.flash=""; render(); return; }
+  if(t.dataset.panel!==undefined){ ui.panel = ui.panel===t.dataset.panel ? null : (t.dataset.panel||null); ui.imp = null; ui.sp = null; ui.flash=""; render(); compraSum(); return; }
   if(t.dataset.act==="addin"){ ui.addin = !ui.addin; render(); if(ui.addin){ const i = document.querySelector('form[data-form="homein"] input'); if(i) i.focus(); } return; }
   if(t.dataset.act==="fbank"){ ui.fbank = t.dataset.k || ""; render(); return; }
   if(t.dataset.act==="impgo"){ impConfirm(); return; }
@@ -2041,8 +2103,14 @@ function confirm2(w){ return true; }  // exclusão direta; “Comprei” é o ca
 document.addEventListener("submit", e=>{
   const f = e.target.closest("form[data-form]"); if(!f) return; e.preventDefault();
   const fd = Object.fromEntries(new FormData(f)); const kind = f.dataset.form;
-  if(kind==="spend"){ const v = num(fd.value); if(!v) return; const date = fd.date||today(); const it = {id:uid(), name:fd.name.trim(), value:v, cat:fd.cat||"", date, card:(fd.card||"").trim(), bill:ui.month};
-    if(!it.cat) it.cat = S.fin.rules[ruleKey(it.name)]||""; S.fin.spend.push(it); if(it.cat) learn(it,it.cat); ui.flash=""; }
+  if(kind==="spend"){ const p = parcelas(fd), name = (fd.name||"").trim(); if(!p || !name) return;
+    const card = fd.bank==="__money" ? "Dinheiro/Pix" : fd.bank==="__other" ? (fd.other||"").trim().slice(0,30) : (fd.bank||"");
+    const date = fd.date||today(), month = fd.month||ui.month, cat = fd.cat || S.fin.rules[ruleKey(name)] || "";
+    const items = p.list.map((value,i)=>{ const tag = p.n>1 ? (p.start+i)+"/"+p.n : ""; return {id:uid(), name:tag ? name+" "+tag : name, value, cat, date, card, bill:shiftMonth(month,i), src:"manual", ...(tag?{inst:tag}:{})}; });
+    S.fin.spend.push(...items); if(cat) learn(items[0], cat);
+    const ids = new Set(items.map(x=>x.id));
+    ui.month = month; ui.panel = null; ui.sp = null; ui.flash = ""; ui.filter = "";
+    toast(items.length>1 ? `${items.length} parcelas lançadas` : "Compra adicionada", ()=>{ S.fin.spend = S.fin.spend.filter(x=>!ids.has(x.id)); save(); render(); }); }
   if(kind==="paste"){ const items = parseFatura(fd.txt, ui.month, (fd.card||"").trim());
     const have = new Set(S.fin.spend.filter(x=>billOf(x)===ui.month).map(x=>x.date+"|"+norm(x.name)+"|"+x.value)); let added=0, dup=0, auto=0;
     items.forEach(it=>{ const key = it.date+"|"+norm(it.name)+"|"+it.value; if(have.has(key)){ dup++; return; } have.add(key); S.fin.spend.push(it); added++; if(it.cat) auto++; });

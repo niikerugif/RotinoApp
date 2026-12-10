@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>/* tamanho escolhido em Configurações (só no celular), aplicado antes de desenhar a página */
-try{var rz=localStorage.getItem("rotino-zoom");if((rz==="0.9"||rz==="0.82")&&(screen.width<=860||innerWidth<=860))document.querySelector('meta[name=viewport]').content="width=device-width, initial-scale="+rz}catch(e){}</script>
+try{var rz=localStorage.getItem("rotino-zoom");if((rz==="0.9"||rz==="0.82")&&(screen.width<=860||innerWidth<=860))document.querySelector('meta[name=viewport]').content="width=device-width, initial-scale="+rz;var rp=localStorage.getItem("rotino-zoom-pc");if((rp==="0.9"||rp==="0.8")&&screen.width>860)document.documentElement.style.zoom=rp}catch(e){}</script>
 <meta name="color-scheme" content="dark light">
 
 <title>Rotino</title>
@@ -45,7 +45,11 @@ try{var rz=localStorage.getItem("rotino-zoom");if((rz==="0.9"||rz==="0.82")&&(sc
 html,body{margin:0;background:var(--bg)}
 body{font:400 15px/22px "Poppins","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+header>.hr{margin-top:4px}
+.insrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.insrow .insight{margin-top:0}
+.insrow .pers{margin-left:auto}
 h1{font-size:30px;margin:0;letter-spacing:0;line-height:36px;font-weight:700}
 h2{font-size:17px;margin:0;letter-spacing:0;line-height:24px;font-weight:500}
 .sub{color:var(--mute);font-size:13px;line-height:18px}
@@ -379,6 +383,57 @@ details.more>summary::after{content:"▾";margin-left:auto;color:var(--mute);tra
 details.more[open]>summary::after{transform:rotate(180deg)}
 details.more>summary .sub{font-weight:400;font-size:12.5px}
 details.more[open]{padding-bottom:14px}
+.fbar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 6px;scroll-snap-type:x proximity;scrollbar-width:none}
+.fbar::-webkit-scrollbar{display:none}
+.fchip{all:unset;box-sizing:border-box;flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card);font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.fchip .c{font-size:12px;font-weight:700;color:var(--mute)}
+.fchip.on{background:var(--selecao);color:var(--sobre-selecao);border-color:var(--selecao)}
+.fchip.on .c{color:inherit;opacity:.75}
+.fchip.zero{opacity:.45}
+.fchip.more{margin-left:auto}
+.fchip svg{width:16px;height:16px}
+.fchip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.factive{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.factive .pill{cursor:pointer;font-size:12.5px;padding:6px 12px}
+.fpanel{margin:2px 0 16px;padding:14px 16px 12px;border:1px solid var(--line2);border-radius:20px;background:var(--card);animation:fopen .22s cubic-bezier(.2,.7,.3,1)}
+@keyframes fopen{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.fpanel{animation:none}}
+.fph{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.today{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 14px;padding:14px 16px;border-radius:18px;background:var(--tile);border:1px solid var(--line)}
+.today .big{font-size:clamp(26px,7vw,32px);font-weight:700;line-height:1.1;color:var(--green)}
+.today>.sub{flex:1 1 180px}
+.today.neg .big{color:var(--red)}
+.pill.save{color:var(--green);border-color:rgba(79,227,160,.35)}
+.pill.save b{color:var(--green)}
+.worktime{display:flex;align-items:center;gap:6px}
+.wc.dropped .price{text-decoration:line-through}
+#tabs>button{position:relative;z-index:1}
+.tabglide{position:absolute;z-index:0;pointer-events:none;display:block}
+#tabs button.on.glide-to{background:transparent!important}
+.fpanel{animation:none}
+@media (hover:hover){
+  .card,.wd>.card{transition:border-color .25s,box-shadow .25s}
+  .fchip:hover{border-color:var(--mute)}
+  .payopt:hover{border-color:var(--mute)}
+  .pcard input{transition:background .2s,border-color .2s}
+}
+button,.pill,.fchip,.payopt,.iconbtn{transition:transform .15s,background .2s,border-color .2s,color .2s,opacity .2s}
+.fhandle{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:30px;margin:0 0 12px;padding:4px 12px;border-radius:12px;color:var(--mute);font-size:12.5px;font-weight:600;cursor:pointer;transition:background .2s,color .2s,min-height .2s}
+.fhandle .grip{width:28px;height:4px;border-radius:4px;background:var(--line2);transition:width .2s,background .2s}
+.fhandle:hover,.fhandle:focus-visible{background:var(--tile);color:var(--ink);min-height:38px}
+.fhandle:hover .grip{width:40px;background:var(--mute)}
+.fhandle.on{color:var(--ink)}
+.fhandle.on .grip{background:var(--green)}
+.fhandle:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fmin{all:unset;box-sizing:border-box;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);color:var(--ink);cursor:pointer;transition:background .2s}
+.fmin:hover{background:var(--tile)}
+.fmin:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fsec{margin:14px 0 4px}
+.fsec .fh{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.fchips{display:flex;gap:8px;flex-wrap:wrap}
+.ffoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.cmpbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;border-radius:14px;background:var(--tile)}
+.wc .ctag{font-size:12px;color:var(--mute)}
 .paych.many{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}
 .paych.many .payopt{padding:10px 12px;gap:10px}
 .paych.many .payopt:first-child{grid-column:1/-1}
@@ -397,7 +452,9 @@ a.sm.btnlink{display:inline-flex;align-items:center;min-height:36px;padding:6px 
   #head h1{grid-column:1;grid-row:2}
   #head .sub{grid-column:1;grid-row:3}
   .hr{grid-column:2;grid-row:2/4;align-self:center}
-  #head .insight{grid-column:1/-1;width:auto;max-width:none}
+  #head .insrow{grid-column:1/-1}
+  #head .insight{flex:1 1 200px;width:auto;max-width:none}
+  header>.hr{margin-top:0}
 }
 
 .adder{margin-top:4px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--tile)}
@@ -519,7 +576,7 @@ input[type=checkbox]:active{transform:scale(.85)}
 </head>
 <body>
 <div class="wrap">
-  <header><div id="head"></div><div class="hr"><button class="iconbtn" id="thm" data-act="theme" aria-label="Alternar tema claro e escuro" title="Alternar tema"></button><button class="iconbtn pbtn" data-act="profopen" aria-label="Perfil" title="Perfil"></button></div></header>
+  <header><div id="head"></div><div class="hr"><button class="iconbtn" id="eye" data-act="hidevals" aria-label="Ocultar valores" title="Ocultar valores"></button><button class="iconbtn" id="thm" data-act="theme" aria-label="Alternar tema claro e escuro" title="Alternar tema"></button><button class="iconbtn pbtn" data-act="profopen" aria-label="Perfil" title="Perfil"></button></div></header>
   <nav class="tabs" id="tabs"></nav>
   <div id="app"></div>
 </div>
@@ -559,8 +616,10 @@ function showSplash(){
 }
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const brl = n => (Number(n)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-const brl0 = n => (Number(n)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+/* "ocultar valores" (olho no topo): todo valor em R$ do app passa por aqui */
+const HIDDEN = () => { try{ return localStorage.getItem("rotino-hide")==="1"; }catch(e){ return false; } };
+const brl = n => HIDDEN() ? "R$ •••" : (Number(n)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const brl0 = n => HIDDEN() ? "R$ •••" : (Number(n)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
 const kgf = n => (Number(n)||0).toLocaleString("pt-BR",{maximumFractionDigits:1})+" kg";
 const num = v => { v = String(v ?? "").trim().replace(/R\$\s*/i,""); if(!v) return 0; if(v.includes(",")) v = v.replace(/\./g,"").replace(",","."); const n = parseFloat(v); return isFinite(n) ? n : 0; };
 const uid = () => Math.random().toString(36).slice(2,9);
@@ -647,9 +706,9 @@ function merge(incoming){
   DEF_CATS.forEach(c=>{ if(!d.fin.cats.includes(c)) d.fin.cats.push(c); });
   d.fin.wishes = (d.fin.wishes||[]).map(w=>({
     opts: dedupePick((Array.isArray(w.opts)?w.opts:[]).map(normOpt)), crit: normCrit(w.crit),
-    id:w.id, name:w.name||"", url:w.url||"", store:w.store||"", img:safeImg(w.img), plans:normPlans(w.plans),
+    id:w.id, name:w.name||"", url:w.url||"", store:w.store||"", img:safeImg(w.img), plans:normPlans(w.plans), cat:typeof w.cat==="string"?w.cat.slice(0,20):"", sub:typeof w.sub==="string"?w.sub.slice(0,20):"",
     cash: w.cash!=null ? w.cash : (w.price||0), n:w.n||0, pv:w.pv||0, mode:w.mode||"avista",
-    target:w.target||"", prio:["alta","media","baixa"].includes(w.prio)?w.prio:"media", saved:w.saved||0, done:!!w.done, created:w.created||mkey(new Date())
+    target:w.target||"", prio:["alta","media","baixa"].includes(w.prio)?w.prio:"media", saved:w.saved||0, done:!!w.done, dropped:!!w.dropped && !w.done, created:w.created||mkey(new Date())
   }));
   d.care.widgets = cleanWidgets(ic.widgets);
   const il = incoming.layout || {};
@@ -715,8 +774,81 @@ const priceOf = w => {
 const instPv = w => (w.opts && w.opts.length) ? ((pickedOpt(w) || cheapestOpt(w) || {}).pv || 0) : (w.pv || 0);
 const fv = n => n ? (Number.isInteger(+n) ? String(n) : (+n).toFixed(2)).replace(".",",") : "";
 /* opções de parcelamento que a loja mostrou (só números, no máximo 8) */
+/* ---- categorias das metas de compra: nichos e subcategorias, descobertas pelo nome, pelo link e pela loja ---- */
+const WCATS = [
+  {k:"acessorios", l:"Acessórios", subs:[
+    {k:"celular", l:"Para celular", kw:["capa de celular","capinha","pelicula","carregador","cabo usb","cabo tipo c","power bank","suporte de celular"]},
+    {k:"relogio", l:"Relógio", kw:["relogio","smartwatch","apple watch","galaxy watch","smartband","mi band"]},
+    {k:"joias", l:"Pulseira e joias", kw:["pulseira","colar","anel","brinco","corrente","joia","bijuteria","pingente"]},
+    {k:"bone", l:"Boné e chapéu", kw:["bone","chapeu","gorro","viseira","bucket"]},
+    {k:"bolsa", l:"Bolsa e mochila", kw:["bolsa","mochila","carteira","mala","necessaire","pochete"]},
+    {k:"oculos", l:"Óculos", kw:["oculos","oculos de sol"]},
+    {k:"cinto", l:"Cinto", kw:["cinto"]}]},
+  {k:"roupas", l:"Roupas e calçados", subs:[
+    {k:"tenis", l:"Tênis", kw:["tenis","sneaker","air max","air force","jordan","all star","chuteira"]},
+    {k:"calcados", l:"Sapato e chinelo", kw:["sapato","sandalia","chinelo","bota","rasteira","mocassim","havaianas","papete"]},
+    {k:"camisa", l:"Camisa e camiseta", kw:["camisa","camiseta","blusa","polo","regata","cropped","jersey"]},
+    {k:"calca", l:"Calça e bermuda", kw:["calca","jeans","bermuda","short","legging","jogger"]},
+    {k:"casaco", l:"Casaco e moletom", kw:["jaqueta","moletom","casaco","blazer","corta vento","cardigan","sueter"]},
+    {k:"vestido", l:"Vestido e saia", kw:["vestido","saia","macacao"]},
+    {k:"intima", l:"Íntima e meias", kw:["cueca","calcinha","sutia","meia","pijama","lingerie"]}]},
+  {k:"casa", l:"Casa", subs:[
+    {k:"eletro", l:"Eletrodomésticos", kw:["geladeira","refrigerador","fogao","micro-ondas","microondas","lava e seca","maquina de lavar","lavadora","air fryer","fritadeira","liquidificador","aspirador","cafeteira","ventilador","ar condicionado","ar-condicionado","purificador","batedeira","sanduicheira"]},
+    {k:"moveis", l:"Móveis", kw:["sofa","cadeira","mesa","cama","colchao","estante","guarda roupa","guarda-roupa","armario","rack","escrivaninha","poltrona","comoda"]},
+    {k:"decoracao", l:"Decoração", kw:["tapete","luminaria","quadro","cortina","espelho","vaso","abajur","almofada"]},
+    {k:"cozinha", l:"Cozinha", kw:["panela","frigideira","faca","talher","prato","jogo de copos","garrafa termica","assadeira","jogo de panelas"]},
+    {k:"ferramentas", l:"Ferramentas", kw:["furadeira","parafusadeira","ferramenta","serra","maleta de ferramentas","esmerilhadeira"]}]},
+  {k:"eletronicos", l:"Eletrônicos", subs:[
+    {k:"celular", l:"Celular", kw:["celular","smartphone","iphone","galaxy s","galaxy a","galaxy z","motorola","moto g","moto e","xiaomi","redmi","poco"]},
+    {k:"audio", l:"Fone e som", kw:["fone","fones","headphone","headset","earbud","earbuds","airpods","caixa de som","soundbar","jbl","echo dot","alexa"]},
+    {k:"pc", l:"Computador e peças", kw:["notebook","laptop","macbook","computador","pc gamer","monitor","teclado","mouse","ssd","hd externo","placa de video","rtx","gtx","radeon","processador","ryzen","memoria ram","gabinete","impressora","roteador","webcam"]},
+    {k:"tablet", l:"Tablet e leitor", kw:["tablet","ipad","kindle"]},
+    {k:"tv", l:"TV e vídeo", kw:["tv","smart tv","televisao","projetor","chromecast","fire tv","tv box"]},
+    {k:"games", l:"Games", kw:["playstation","ps5","ps4","xbox","nintendo","switch","controle","jogo","game","console"]},
+    {k:"camera", l:"Câmera e drone", kw:["camera","gopro","drone","lente","tripe"]}]},
+  {k:"veiculos", l:"Veículos", subs:[
+    {k:"carro", l:"Carro", kw:["carro","veiculo","automovel","sedan","hatch","suv","picape"]},
+    {k:"moto", l:"Moto", kw:["moto","motocicleta","scooter","capacete"]},
+    {k:"bike", l:"Bicicleta e patinete", kw:["bicicleta","bike","patinete"]},
+    {k:"pecas", l:"Peças e acessórios", kw:["pneu","som automotivo","retrovisor","farol","oleo de motor","tapete automotivo","multimidia"]}]},
+  {k:"beleza", l:"Beleza", subs:[
+    {k:"perfume", l:"Perfume", kw:["perfume","colonia","eau de parfum","eau de toilette","body splash"]},
+    {k:"maquiagem", l:"Maquiagem", kw:["maquiagem","batom","rimel","paleta de sombra","corretivo","po compacto"]},
+    {k:"cuidados", l:"Cuidados", kw:["skincare","shampoo","condicionador","hidratante","protetor solar","secador","chapinha","barbeador","serum"]}]},
+  {k:"esporte", l:"Esporte", subs:[
+    {k:"suplementos", l:"Suplementos", kw:["whey","creatina","suplemento","pre treino","pre-treino"]},
+    {k:"academia", l:"Academia", kw:["halter","anilha","kettlebell","esteira","bicicleta ergometrica","colchonete","tapete de yoga","elastico"]},
+    {k:"esportes", l:"Bola, raquete e afins", kw:["bola","raquete","skate","patins","prancha","luva de boxe"]}]}
+];
+/* a ordem importa: o mais específico primeiro (academia antes de bicicleta, capinha antes de celular) */
+const WRULES = (()=>{ const o = ["esporte:academia","acessorios","roupas","casa","eletronicos","veiculos","beleza","esporte"], out = [];
+  o.forEach(x=>{ const [ck, sk] = x.split(":"), c = WCATS.find(y=>y.k===ck); c.subs.filter(s=>!sk || s.k===sk).forEach(s=>s.kw.forEach(kw=>out.push([ck, s.k, kw]))); });
+  return out.map(([c,s,kw])=>[c, s, new RegExp("(^|[^a-z0-9])"+kw.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/ /g,"[ -]+")+"(s|es)?($|[^a-z0-9])")]); })();
+const WSTORE = [["kabum","eletronicos"],["terabyte","eletronicos"],["pichau","eletronicos"],["netshoes","esporte"],["centauro","esporte"],["decathlon","esporte"],["zara","roupas"],["renner","roupas"],["cea","roupas"],["riachuelo","roupas"],["shein","roupas"],["hering","roupas"],["dafiti","roupas"],["leroymerlin","casa"],["tokstok","casa"],["mobly","casa"],["madeiramadeira","casa"],["webmotors","veiculos","carro"],["mobiauto","veiculos","carro"],["icarros","veiculos","carro"],["sephora","beleza"],["boticario","beleza"],["natura","beleza"],["epocacosmeticos","beleza"],["vivara","acessorios","joias"],["pandora","acessorios","joias"]];
+function guessCat(name, url, store){
+  let host = "", path = ""; try{ const u = new URL(safeUrl(url)||"x:"); host = u.hostname; path = decodeURIComponent(u.pathname); }catch(e){}
+  const text = " "+norm(name+" "+path.replace(/[\/_+]+/g," ").replace(/-/g," ")+" ")+" ";
+  for(const [c,s,re] of WRULES) if(re.test(text)) return {cat:c, sub:s};
+  const h = norm(host+" "+(store||"")).replace(/[^a-z]/g,"");
+  const st = WSTORE.find(([k])=>h.includes(k)); if(st) return {cat:st[1], sub:st[2]||""};
+  return {cat:"outros", sub:""};
+}
+/* categoria escolhida pela pessoa vale; senão, a descoberta automática */
+const catOfWish = w => w.cat ? {cat:w.cat, sub:w.sub||""} : (w.opts && w.opts.length ? guessCat(w.name+" "+w.opts.map(o=>o.name).join(" "), (w.opts.find(o=>o.url)||{}).url||"", (w.opts.find(o=>o.store)||{}).store||"") : guessCat(w.name, w.url, w.store));
+const catLabel = (c, s) => { const C = WCATS.find(x=>x.k===c); if(!C) return "Outros"; const S2 = s && C.subs.find(x=>x.k===s); return S2 ? C.l+" · "+S2.l : C.l; };
 /* é link (e não um nome digitado): sem espaços e com ponto, como amazon.com.br/... */
 const isLink = v => { v = String(v||"").trim(); return !!v && !/\s/.test(v) && (/^https?:\/\//i.test(v) || /^[\w-]+(\.[\w-]+)+(\/|$|\?)/.test(v)); };
+/* quanto tempo de trabalho uma compra custa, pela renda mensal e pelas horas por semana (padrão 44 h) */
+const hoursWeek = () => { const h = Number((S.profile||{}).hoursWeek); return h>=1 && h<=100 ? h : 44; };
+function workTime(price){
+  const inc = S.fin.income || 0; if(!inc || !price) return "";
+  const hw = hoursWeek(), perHour = inc / (hw*52/12), h = price / perHour, day = hw/5;
+  if(h < 1) return `≈ ${Math.max(1, Math.round(h*60))} min`;
+  const hs = h < 10 ? h.toFixed(1).replace(".",",").replace(",0","") : String(Math.round(h));
+  return h >= day*1.5 ? `≈ ${hs} h (${(h/day).toFixed(1).replace(".",",").replace(",0","")} dias)` : `≈ ${hs} h`;
+}
+/* compra fora das contas: já comprada ou a pessoa desistiu */
+const wOff = w => !!(w && (w.done || w.dropped));
 const normPlans = a => (Array.isArray(a)?a:[]).map(p=>({n:parseInt(p&&p.n)||0, pv:Math.round((Number(p&&p.pv)||0)*100)/100})).filter(p=>p.n>=2&&p.n<=48&&p.pv>0).slice(0,8);
 const newDraft = () => ({name:"",url:"",store:"",cash:0,n:0,pv:0,mode:"avista",target:"",saved:0,prio:"media",img:"",plans:[],opts:[],crit:[]});
 const cloneWish = w => { const d = JSON.parse(JSON.stringify(w)); d.opts = (d.opts||[]).map(normOpt); d.crit = normCrit(d.crit); return d; };
@@ -751,7 +883,7 @@ function finCalc(month){
   const fixed = f.fixed.reduce((a,x)=>a+((x.viaCard && bm.some(y=>recKey(y.name)===recKey(x.name))) ? 0 : x.value),0);
   const spend = bm.reduce((a,x)=>a+x.value,0);
   const save = f.wishes.reduce((a,w)=>{
-    if(!w.target || w.done || w.mode==="parcelado") return a;
+    if(!w.target || wOff(w) || w.mode==="parcelado") return a;
     return a + Math.max(0, priceOf(w) - w.saved) / monthsUntil(w.target, now);
   },0);
   const income = baseIn + extra, out = fixed + spend, result = income - out;
@@ -764,7 +896,7 @@ function svCalc(month){
   const byDest = {}; sv.dep.forEach(x=>{ const n = x.dest||"Sem destino"; byDest[n] = (byDest[n]||0)+x.value; });
   if(sv.opening) byDest["Saldo inicial"] = sv.opening;
   const fixed = S.fin.fixed.reduce((a,x)=>a+x.value,0);
-  const reserved = S.fin.wishes.filter(w=>!w.done).reduce((a,w)=>a+(w.saved||0),0);
+  const reserved = S.fin.wishes.filter(w=>!wOff(w)).reduce((a,w)=>a+(w.saved||0),0);
   return { inM, total, byDest, goal:sv.goal, fixed, cover: fixed ? total/fixed : 0, reserved, free: total-reserved, tracking: total>0 };
 }
 function savingsChart(){
@@ -810,7 +942,7 @@ function savingsBlock(m){
       <div class="row" style="gap:8px"><label class="row" style="gap:8px"><span>Guardar por mês</span><input id="sv-goal" inputmode="decimal" value="${sv.goal||""}" placeholder="R$ 0,00" size="9" aria-label="Quanto guardar por mês"></label><button class="p sm" data-act="svset">Salvar</button></div>
       ${pend?`<button class="g" data-act="svauto">Já guardei ${brl0(sv.goal)} este mês</button>`:(sv.goal>0&&m===now?`<span class="sub">Depósito do mês registrado</span>`:"")}
     </div>
-    ${c.save?`<div class="sub" style="margin-top:6px">Suas metas de compra pedem ${brl0(c.save)}/mês</div>`:""}
+    ${c.save?`<div class="sub" style="margin-top:6px">Suas compras planejadas pedem ${brl0(c.save)}/mês</div>`:""}
     <div style="margin-top:14px">${adder("sv","Registrar movimento",svForm)}</div>
     <div class="grid" style="margin-top:14px">
       <div class="c6">
@@ -862,13 +994,13 @@ function setWeight(kg, date){
 }
 function goalPlan(){
   const sv = S.fin.sv, budget = sv.goal || 0, out = {}; if(!budget) return out;
-  const now = mkey(new Date()), gs = S.fin.wishes.filter(w=>!w.done && w.mode!=="parcelado" && priceOf(w)>0).sort((a,b)=>(prioRank(a.prio)-prioRank(b.prio))||(a.target||"9").localeCompare(b.target||"9"));
+  const now = mkey(new Date()), gs = S.fin.wishes.filter(w=>!wOff(w) && w.mode!=="parcelado" && priceOf(w)>0).sort((a,b)=>(prioRank(a.prio)-prioRank(b.prio))||(a.target||"9").localeCompare(b.target||"9"));
   const need = {}; gs.forEach(w=>{ need[w.id] = Math.max(0, priceOf(w)-(w.saved||0)); out[w.id] = {share:0, date: need[w.id]<=0 ? now : ""}; });
   for(let i=1;i<=120;i++){ let rem = budget; gs.forEach(w=>{ if(need[w.id]<=0) return; const a = Math.min(need[w.id], rem); rem -= a; need[w.id] -= a; if(i===1) out[w.id].share = a; if(need[w.id]<=0.005) out[w.id].date = shiftMonth(now,i); }); if(gs.every(w=>need[w.id]<=0)) break; }
   return out;
 }
 function planTxt(w, gp){
-  const g = gp && gp[w.id]; if(!g || w.done) return "";
+  const g = gp && gp[w.id]; if(!g || wOff(w)) return "";
   if(!g.date) return `Com ${brl0(S.fin.sv.goal)}/mês divididos por prioridade, passa de 10 anos`;
   const late = w.target && g.date > w.target;
   return `Previsão de compra: <b style="color:${late?"var(--amber)":"var(--ink)"}">${esc(monthShort(g.date))}/${g.date.slice(0,4)}</b>${g.share?` · ${brl0(g.share)}/mês vão para esta meta`:""}${late?" · depois do prazo que você definiu":""}`;
@@ -917,7 +1049,7 @@ function insight(){
     const dif = Math.round((t-tp)/tp*100), top = Object.entries(cur).map(([n,v])=>[n,v-(pv[n==="Sem categoria"?"":n]||0)]).sort((a,b)=>b[1]-a[1])[0];
     return `Fatura ${Math.abs(dif)}% ${dif>=0?"acima":"abaixo"} do mês passado${dif>0&&top&&top[1]>50?`, puxada por ${top[0]} (+${brl0(top[1])})`:""}.`; }
   if(tab==="fixos"){ const c = finCalc(ui.month); if(!c.income) return "Cadastre sua renda para ver quanto sobra no mês."; return c.result>=0 ? `Depois das contas e da fatura, sobram ${brl0(c.result)} em ${monthName(ui.month)}.` : `As saídas passam das entradas em ${brl0(-c.result)} em ${monthName(ui.month)}.`; }
-  if(tab==="compras"){ const gp = goalPlan(), l = f.wishes.filter(w=>gp[w.id]&&gp[w.id].date&&!w.done).sort((a,b)=>gp[a.id].date.localeCompare(gp[b.id].date))[0]; return l ? `Sua próxima compra prevista é ${l.name}, em ${monthShort(gp[l.id].date)}/${gp[l.id].date.slice(0,4)}.` : (f.sv.goal?"":"Defina quanto guardar por mês para ver as datas previstas."); }
+  if(tab==="compras"){ const gp = goalPlan(), l = f.wishes.filter(w=>gp[w.id]&&gp[w.id].date&&!wOff(w)).sort((a,b)=>gp[a.id].date.localeCompare(gp[b.id].date))[0]; return l ? `Sua próxima compra prevista é ${l.name}, em ${monthShort(gp[l.id].date)}/${gp[l.id].date.slice(0,4)}.` : (f.sv.goal?"":"Defina quanto guardar por mês para ver as datas previstas."); }
   if(tab==="care") return curDay()===today() ? careLine() : "";
   return dueSoon() || careLine();
 }
@@ -936,7 +1068,7 @@ function weightHistory(w){
   return head + `<div style="max-height:280px;overflow:auto">${rows.map(({e,d})=>`<div class="item" style="padding:9px 0"><div class="t">${esc(parseD(e.date).toLocaleDateString("pt-BR"))}</div><div class="v">${nf1(e.kg)} kg</div>${d===null?`<span class="tag" style="background:var(--tile);color:var(--mute)">início</span>`:`<span class="tag ${d<0?"ok":d>0?"late":""}" style="${d===0?"background:var(--tile);color:var(--mute)":""}">${d>0?"+":d<0?"−":""}${nf1(Math.abs(d))} kg</span>`}<button class="x" data-del="weight" data-id="${esc(e.date)}" aria-label="Apagar registro">×</button></div>`).join("")}</div>`;
 }
 function bmiBlock(hcm, cur, goal, full){
-  const hm = (hcm||0)/100; if(!hm || hm<1 || hm>2.5) return `<div class="sub" style="margin-top:12px">Informe a altura em Minhas metas para ver o IMC.</div>`;
+  const hm = (hcm||0)/100; if(!hm || hm<1 || hm>2.5) return `<div class="sub" style="margin-top:12px">Informe a altura em Meu perfil de saúde para ver o IMC.</div>`;
   const lo = 18.5*hm*hm, hi = 24.9*hm*hm, bmi = cur ? cur/(hm*hm) : 0, gb = goal ? goal/(hm*hm) : 0;
   const pos = b => clamp((b-15)/25*100,0,100);
   const mid = Math.round(22*hm*hm*2)/2;
@@ -979,7 +1111,7 @@ function weightCard(max){
 }
 function goalsCard(){
   const w = weightInfo(), c = S.care, sug = w.cur ? Math.round(w.cur*35/50)*50 : 0;
-  return `<div class="card"><div class="hd"><h2>Metas de saúde</h2><span class="sub">peso, altura e água</span></div>
+  return `<div class="card"><div class="hd"><h2>Meu perfil de saúde</h2><span class="sub">peso, altura e água</span></div>
     <div class="f2">
       <label class="fld">Peso atual (kg)<input id="g-cur" inputmode="decimal" value="${w.cur||""}" placeholder="ex.: 72,5"></label>
       <label class="fld">Peso meta (kg)<input id="g-goal" inputmode="decimal" value="${c.weightGoal||""}" placeholder="ex.: 65"></label>
@@ -1008,7 +1140,7 @@ const TAB_ICONS = {
   compras:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
   care:'<path d="M3 12h4l3-8 4 16 3-8h4"/>'
 };
-const TABS = [["home","","Início"],["fatura","","Gastos"],["fixos","","Dinheiro"],["compras","","Metas"],["care","","Saúde"]];
+const TABS = [["home","","Início"],["fatura","","Gastos"],["fixos","","Dinheiro"],["compras","","Compras"],["care","","Saúde"]];
 function applyFocus(){
   const on = k => { const e = $("#ob-f-"+k); return e && e.checked; };
   const g = on("gastos"), v = on("guardar"), h = on("saude"); if(!g && !v && !h) return;
@@ -1032,7 +1164,7 @@ function onbHtml(){
       <div class="sub onb-s">Sua rotina em um só lugar. Em menos de um minuto deixamos tudo pronto. Veja o que você encontra:</div>
       ${fe("fatura","","Gastos","Fatura do cartão e gastos do dia, com categorias.")}
       ${fe("fixos","","Dinheiro","Entradas, contas fixas e reserva de emergência.")}
-      ${fe("compras","","Metas","O que quer comprar e quanto juntar por mês.")}
+      ${fe("compras","","Compras","O que quer comprar e quanto juntar por mês.")}
       ${fe("care","","Saúde","Água, refeições, treinos, peso e hábitos.")}
     </div>
     <div class="onb-step" data-step="1" hidden>
@@ -1090,9 +1222,9 @@ function render(){
   $("#tabs").innerHTML = `<button class="brand" data-tab="home" aria-label="Rotino, ir para o início" title="Início"><i class="lg">${logoSvg(30)}</i></button>` + TABS.map(([k,ic,l])=>`<button data-tab="${k}" class="${ui.tab===k?"on":""}" title="${l}" aria-label="${l}" ${ui.tab===k?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_ICONS[k]}</svg><span>${l}</span></button>`.replace(k==="home"?/<svg[^>]*>.*?<\/svg>/:/^$/, k==="home"?TABMARK:"")).join("") + `<button class="prof" data-act="profopen" aria-label="Perfil" title="Perfil">${avatar(26)}<span>${esc(pname()||"Perfil")}</span></button>`;
   const wr = document.querySelector(".wrap"); if(wr) wr.classList.toggle("sbc", !!ui.sbc);
   const hr = new Date().getHours(), hello = hr<5?"Boa madrugada":hr<12?"Bom dia":hr<18?"Boa tarde":"Boa noite";
-  const titles = {home:[hello+(pname()?", "+esc(pname().split(" ")[0]):""),"Sua rotina em um só lugar"],fatura:["Meus gastos","Cole a fatura, dê uma categoria a cada gasto e veja pra onde foi"],fixos:["Meu dinheiro","O que entra, as contas fixas e o que você guarda"],compras:["Metas de compra","O que você quer comprar, quanto já reservou e quanto juntar por mês"],care:["Minha saúde","Treino, comida, peso, água e o check do dia"]};
+  const titles = {home:[hello+(pname()?", "+esc(pname().split(" ")[0]):""),"Sua rotina em um só lugar"],fatura:["Meus gastos","Cole a fatura, dê uma categoria a cada gasto e veja pra onde foi"],fixos:["Meu dinheiro","O que entra, as contas fixas e o que você guarda"],compras:["Minhas compras","O que você quer comprar, quanto já reservou e quanto juntar por mês"],care:["Minha saúde","Treino, comida, peso, água e o check do dia"]};
   const ins = insight();
-  $("#head").innerHTML = `<div class="mbrand">${logoSvg(24)}</div><h1>${titles[ui.tab][0]}</h1><div class="sub">${titles[ui.tab][1]}</div>${ins?`<div class="insight">${esc(ins)}</div>`:""}`;
+  $("#head").innerHTML = `<div class="mbrand">${logoSvg(24)}</div><h1>${titles[ui.tab][0]}</h1><div class="sub">${titles[ui.tab][1]}</div>${(()=>{ /* Personalizar fica na mesma linha do aviso do dia */ const pers = (ui.tab==="home"||ui.tab==="care") && ui.edit!==ui.tab ? `<button class="sm pers" data-act="wdedit">${icon("brush",20,"currentColor",2.2)} Personalizar</button>` : ""; return ins||pers ? `<div class="insrow">${ins?`<div class="insight">${esc(ins)}</div>`:""}${pers}</div>` : ""; })()}`;
   $("#app").innerHTML = ui.tab==="home" ? viewHome() : ui.tab==="fatura" ? viewFatura() : ui.tab==="fixos" ? viewFixos() : ui.tab==="compras" ? viewCompras() : viewCare();
   const ap = $("#app"); ap.classList.toggle("anim", ui.lastTab!==ui.tab); ui.lastTab = ui.tab;
   const st = $("#st"); if(st) st.textContent = statusTxt;
@@ -1107,6 +1239,7 @@ function render(){
   else { if(cw) cw.remove(); ui.cmpView = null; }
   document.querySelectorAll(".pbtn").forEach(b=>{ b.innerHTML = avatar(36); });
   if(ui.tab==="home"||ui.tab==="care") masonryInit();
+  { const eb = $("#eye"); if(eb){ const h = HIDDEN(); eb.innerHTML = icon(h?"eyeoff":"eye",20,"currentColor",1.9); eb.setAttribute("aria-pressed", String(h)); eb.setAttribute("aria-label", h?"Mostrar valores":"Ocultar valores"); eb.title = h?"Mostrar valores":"Ocultar valores"; } }
   updateWishSum(); // preços na escolha à vista/parcelado ao abrir o formulário de meta
 }
 
@@ -1290,13 +1423,19 @@ function refreshPay(){ const el = $("#payarea"); if(el && ui.wd){ syncDraft(); e
 function wishForm(){
   const d = ui.wd; if(!d) return "";
   const cmp = d.opts.length > 0, isNew = ui.wf==="new";
-  const plan3 = `<div class="f3"><label class="fld">Prioridade<select name="prio">${PRIOS.map(([k,l])=>`<option value="${k}"${(d.prio||"media")===k?" selected":""}>${l}</option>`).join("")}</select></label><label class="fld">Quero comprar em<input name="target" type="month" value="${esc(d.target)}"></label><label class="fld">Já reservei (R$)<input name="saved" inputmode="decimal" value="${fv(d.saved)}" placeholder="0,00"></label></div>`;
+  const auto = catOfWish(Object.assign({}, d, {cat:""})), curCat = d.cat ? d.cat+"|"+(d.sub||"") : "";
+  const catSel = `<label class="fld" style="margin-top:12px">Categoria<select name="wcat">
+      <option value=""${curCat?"":" selected"}>Automática: ${esc(catLabel(auto.cat, auto.sub))}</option>
+      ${WCATS.map(c=>`<optgroup label="${esc(c.l)}"><option value="${c.k}|"${curCat===c.k+"|"?" selected":""}>${esc(c.l)} (geral)</option>${c.subs.map(s=>`<option value="${c.k}|${s.k}"${curCat===c.k+"|"+s.k?" selected":""}>${esc(s.l)}</option>`).join("")}</optgroup>`).join("")}
+      <option value="outros|"${curCat==="outros|"?" selected":""}>Outros</option></select></label>`;
+  const plan3 = catSel + `<div class="f3"><label class="fld">Prioridade<select name="prio">${PRIOS.map(([k,l])=>`<option value="${k}"${(d.prio||"media")===k?" selected":""}>${l}</option>`).join("")}</select></label><label class="fld">Quero comprar em<input name="target" type="month" value="${esc(d.target)}"></label><label class="fld">Já reservei (R$)<input name="saved" inputmode="decimal" value="${fv(d.saved)}" placeholder="0,00"></label></div>`;
   const photo = `<div class="row" style="margin:14px 0 4px;align-items:center"><div class="prev" id="wprev2">${safeImg(d.img)?`<img alt="" src="${safeImg(d.img)}">`:"foto"}</div>
       <div class="grow"><label class="pill" style="cursor:pointer;display:inline-block">Trocar foto<input type="file" id="wfile" accept="image/*" style="display:none"></label> <button type="button" class="x" data-act="wimgclear">remover</button><div class="sub" style="margin-top:6px">Ou cole um print agora (Ctrl+V / colar). Fica reduzida para ocupar pouco espaço.</div></div></div>`;
   const tail = `${cmp ? `<div class="sub" style="margin:10px 2px 8px">Vou pagar:</div>${payHtml(d)}` : ""}
-    <details class="more"><summary>Mais detalhes <span class="sub">prioridade, data e quanto já reservou${cmp?"":", foto"}</span></summary>${plan3}${cmp?"":photo}</details>
+    <details class="more"><summary>Mais detalhes <span class="sub">categoria, prioridade, data e quanto já reservou${cmp?"":", foto"}</span></summary>${plan3}${cmp?"":photo}</details>
     <div class="row" style="margin-top:16px"><button class="p">Salvar</button><button type="button" data-act="wfclose">Cancelar</button></div>`;
   const body = cmp ? `
+    <div class="cmpbar"><span class="sub">Comparando ${d.opts.length} produtos</span><button type="button" class="sm" data-act="cmpoff">Desfazer comparação</button></div>
     <label class="fld">Nome do item<input name="name" value="${esc(d.name)}" placeholder="Placa de vídeo, celular, carro…"></label>
     ${critBox(d)}
     <div class="row between" style="margin:14px 0 8px"><b>Produtos (${d.opts.length}/${MAXOPT})</b>${d.opts.length<MAXOPT?`<button type="button" class="sm" data-act="optadd">+ Adicionar produto</button>`:`<span class="sub">máximo atingido</span>`}</div>
@@ -1319,13 +1458,13 @@ function wishForm(){
         <label class="fld">Valor da parcela<input name="pv" inputmode="decimal" value="${fv(d.pv)}" placeholder="0,00"></label>
       </div>
       <div class="sub" id="wsum" style="margin:8px 2px"></div></details>`;
-  return `<div class="card" style="margin-bottom:14px"><div class="hd"><h2>${isNew?"Nova meta de compra":"Editar meta"}</h2><button class="x" data-act="wfclose" aria-label="Fechar">×</button></div><form data-form="wish">${body}${tail}</form></div>`;
+  return `<div class="card" style="margin-bottom:14px"><div class="hd"><h2>${isNew?"Nova compra":"Editar compra"}</h2><button class="x" data-act="wfclose" aria-label="Fechar">×</button></div><form data-form="wish">${body}${tail}</form></div>`;
 }
 let GP = null;
 function wishCard(w, now){
   if(!GP) GP = goalPlan();
   const cmp = w.opts && w.opts.length, tot = priceOf(w), p = tot?clamp(w.saved/tot*100,0,100):0, st = wishStatus(w);
-  const mo = w.target && !w.done && w.mode!=="parcelado" ? Math.max(0,tot-w.saved)/monthsUntil(w.target, now) : 0;
+  const mo = w.target && !wOff(w) && w.mode!=="parcelado" ? Math.max(0,tot-w.saved)/monthsUntil(w.target, now) : 0;
   let im, price = "", info = "";
   if(cmp){
     const imgs = w.opts.map(o=>safeImg(o.img)).filter(Boolean).slice(0,4);
@@ -1341,36 +1480,76 @@ function wishCard(w, now){
     const img = safeImg(w.img), juros = w.cash && w.n && w.pv && w.n*w.pv>w.cash ? (w.n*w.pv/w.cash-1)*100 : 0;
     im = `<div class="im">${img?`<img alt="" src="${img}">`:"Sem foto"}</div>`;
     price = `${w.cash?`<div><span class="price">${brl(w.cash)}</span> <span class="sub">à vista</span></div>`:""}
-      ${w.n&&w.pv?`<div class="${w.cash?"sub":""}">${w.cash?"ou ":""}<b>${w.n}× ${brl(w.pv)}</b> <span class="sub">(${brl(w.n*w.pv)}${juros?` · +${juros.toFixed(0)}% juros`:""})</span></div>`:""}
+      ${w.n&&w.pv?`<div class="${w.cash?"sub":""}">${w.cash?"ou ":""}<b>${w.n}× ${brl(w.pv)}</b> <span class="sub">(${brl(w.n*w.pv)}${juros>=0.5?` · +${juros.toFixed(0)}% juros`:" · sem juros"})</span></div>`:""}
       ${!w.cash&&!(w.n&&w.pv)?`<div class="sub">Preço a definir — toque em Editar.</div>`:""}`;
   }
   const url = cmp ? "" : safeUrl(w.url);
   const meta = cmp ? `${w.opts.length} produtos para comparar${w.target?` · comprar em ${esc(monthShort(w.target))}/${w.target.slice(0,4)}`:""}` : (w.store?`${esc(w.store)}${w.target?` · comprar em ${esc(monthShort(w.target))}/${w.target.slice(0,4)}`:""}`:(w.target?`comprar em ${esc(monthShort(w.target))}/${w.target.slice(0,4)}`:""));
-  return `<div class="wc" style="${w.done?"opacity:.55":""}">${im}<div class="bd">
-      <div class="row between"><b style="font-size:17px;overflow-wrap:anywhere">${esc(w.name||"Sem nome")}</b><span class="row" style="gap:6px"><span class="tag ${w.prio||"media"}">${prioLabel(w.prio)}</span>${st?`<span class="tag ${st.c}">${st.t}</span>`:""}</span></div>
+  return `<div class="wc${w.dropped?" dropped":""}" style="${wOff(w)?"opacity:.55":""}">${im}<div class="bd">
+      <div class="row between"><b style="font-size:17px;overflow-wrap:anywhere">${esc(w.name||"Sem nome")}</b><span class="row" style="gap:6px">${w.dropped?`<span class="tag ok">Desisti</span>`:`<span class="tag ${w.prio||"media"}">${prioLabel(w.prio)}</span>${st?`<span class="tag ${st.c}">${st.t}</span>`:""}`}</span></div>
+      ${(()=>{ const c = catOfWish(w); return `<div class="ctag">${esc(catLabel(c.cat, c.sub))}</div>`; })()}
       ${meta?`<div class="sub">${meta}</div>`:""}
       ${price}${info}
+      ${!wOff(w) && workTime(tot) ? `<div class="sub worktime">${icon("clock",14,"currentColor",2)} ${workTime(tot)} do seu trabalho</div>` : ""}
       <div class="sub">Plano: <b style="color:var(--ink)">${w.mode==="parcelado"?"parcelado":"à vista"}</b></div>
       ${tot?`<div class="bar"><i style="width:${p}%"></i></div><div class="sub">${brl(w.saved)} reservados${mo?` · guardar <b style="color:var(--ink)">${brl(mo)}/mês</b>`:""}</div>`:""}
       ${planTxt(w, GP)?`<div class="sub">${planTxt(w, GP)}</div>`:""}
       ${cmp?`<div class="row"><button class="sm p" data-act="cmpopen" data-id="${w.id}">Comparar lado a lado</button></div><button class="sm" data-act="cmptoggle" data-id="${w.id}" aria-expanded="${ui.cmpOpen[w.id]?"true":"false"}">${ui.cmpOpen[w.id]?"Ocultar opções":`Ver opções (${w.opts.length})`}</button>${ui.cmpOpen[w.id]?`<div>${cmpList(w, w.id)}</div>`:""}`:""}
       <div class="row" style="margin-top:auto"><input data-saveinput="${w.id}" placeholder="Reservei…" inputmode="decimal" size="7" class="grow"><button class="sm g" data-act="addsaved" data-id="${w.id}">+ reservar</button></div>
-      <div class="row"><button class="sm" data-act="wfedit" data-id="${w.id}">Editar</button>${url?`<a class="pill" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir link ↗</a>`:""}<button class="sm" data-act="wishdone" data-id="${w.id}">${w.done?"Reabrir":"Já comprei"}</button><button class="x" data-del="wish" data-id="${w.id}" aria-label="Apagar">×</button></div>
+      <div class="row"><button class="sm" data-act="wfedit" data-id="${w.id}">Editar</button>${url?`<a class="pill" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir link ↗</a>`:""}${w.dropped ? `<button class="sm" data-act="wishdrop" data-id="${w.id}">Voltar a querer</button>` : `<button class="sm" data-act="wishdone" data-id="${w.id}">${w.done?"Reabrir":"Já comprei"}</button>${w.done?"":`<button class="sm" data-act="wishdrop" data-id="${w.id}">Desisti</button>`}`}<button class="x" data-del="wish" data-id="${w.id}" aria-label="Apagar">×</button></div>
     </div></div>`;
+}
+/* ---- filtros das metas: categoria, tipo, prioridade e loja ---- */
+const storeOfWish = w => (w.opts && w.opts.length ? ((w.opts.find(o=>o.store)||{}).store||"") : (w.store||"")).trim();
+const wishRows = () => S.fin.wishes.map(w=>({w, c:catOfWish(w), s:storeOfWish(w)}));
+const fMatch = (r, skip) => (skip==="cat" || !ui.fcat || r.c.cat===ui.fcat) && (skip==="sub" || skip==="cat" || !ui.fsub || r.c.sub===ui.fsub) && (skip==="prio" || !ui.pf || r.w.prio===ui.pf) && (skip==="store" || !ui.fstore || r.s===ui.fstore);
+const CATS_ALL = () => WCATS.concat([{k:"outros", l:"Outros", subs:[]}]);
+function catBar(rows){
+  const n = k => rows.filter(r=>r.c.cat===k).length, extra = [ui.fsub, ui.pf, ui.fstore].filter(Boolean).length;
+  const chip = (act, k, label, on, count) => `<button type="button" class="fchip ${on?"on":""}" data-act="${act}" data-k="${esc(k)}" aria-pressed="${on}">${esc(label)}${count!=null?` <span class="c">${count}</span>`:""}</button>`;
+  const active = [];
+  if(ui.fsub) active.push([ "fsub", catLabel(ui.fcat, ui.fsub)]);
+  if(ui.pf) active.push(["fprio", "Prioridade "+prioLabel(ui.pf).toLowerCase()]);
+  if(ui.fstore) active.push(["fstore", ui.fstore]);
+  return `<div class="fbar" role="toolbar" aria-label="Filtrar compras">
+      ${chip("fcat", "", "Todas", !ui.fcat && !extra, rows.length)}
+      ${CATS_ALL().filter(c=>n(c.k)).map(c=>chip("fcat", c.k, c.l, ui.fcat===c.k, n(c.k))).join("")}
+    </div>
+    ${ui.fsheet ? filterSheet() : `<button type="button" class="fhandle ${extra?"on":""}" data-act="fsheet" aria-expanded="false" aria-controls="fpanel"><span class="grip" aria-hidden="true"></span><span class="ft">Mais filtros${extra?` · ${extra} ${extra===1?"ativo":"ativos"}`:": tipo, prioridade e loja"}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`}
+    ${active.length && !ui.fsheet?`<div class="factive">${active.map(([a,l])=>`<button type="button" class="pill" data-act="${a}" data-k="" aria-label="Remover filtro ${esc(l)}">${esc(l)} ×</button>`).join("")}</div>`:""}`;
+}
+function filterSheet(){
+  const rows = wishRows(), cur = CATS_ALL().find(c=>c.k===ui.fcat);
+  const count = (skip, test) => rows.filter(r=>fMatch(r, skip) && test(r)).length;
+  const chip = (act, k, label, on, cnt) => `<button type="button" class="fchip ${on?"on":""} ${cnt===0?"zero":""}" data-act="${act}" data-k="${esc(k)}" aria-pressed="${on}">${esc(label)} <span class="c">${cnt}</span></button>`;
+  const stores = [...new Set(rows.map(r=>r.s).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const total = rows.filter(r=>fMatch(r)).length;
+  const sec = (t, body) => `<div class="fsec"><div class="fh">${t}</div><div class="fchips">${body}</div></div>`;
+  return `<div class="fpanel" id="fpanel" role="region" aria-label="Mais filtros" aria-expanded="true">
+      <div class="fph"><b>${cur ? esc(cur.l) : "Mais filtros"}</b><button type="button" class="fmin" data-act="fsheetclose" aria-label="Minimizar filtros" title="Minimizar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div>
+      ${cur && cur.subs.length ? sec("Tipo", chip("fsub", "", "Tudo em "+cur.l, !ui.fsub, count("sub", r=>true)) + cur.subs.map(s=>chip("fsub", s.k, s.l, ui.fsub===s.k, count("sub", r=>r.c.sub===s.k))).join(""))
+        : sec("Categoria", chip("fcat", "", "Todas", !ui.fcat, count("cat", r=>true)) + CATS_ALL().map(c=>chip("fcat", c.k, c.l, ui.fcat===c.k, count("cat", r=>r.c.cat===c.k))).join(""))}
+      ${cur ? `<div class="fsec"><button type="button" class="lnk" data-act="fcat" data-k="" data-keep="1">Ver todas as categorias</button></div>` : ""}
+      ${sec("Prioridade", chip("fprio", "", "Todas", !ui.pf, count("prio", r=>true)) + PRIOS.map(([k,l])=>chip("fprio", k, l, ui.pf===k, count("prio", r=>r.w.prio===k))).join(""))}
+      ${stores.length ? sec("Loja", chip("fstore", "", "Todas", !ui.fstore, count("store", r=>true)) + stores.map(s=>chip("fstore", s, s, ui.fstore===s, count("store", r=>r.s===s))).join("")) : ""}
+      <div class="ffoot"><span class="sub">${total} ${total===1?"compra":"compras"} com esses filtros</span><span class="row" style="gap:8px"><button type="button" class="sm" data-act="fclear">Limpar</button><button type="button" class="sm" data-act="fsheetclose">Minimizar</button></span></div>
+    </div>`;
 }
 function viewCompras(){
   GP = goalPlan();
-  const f = S.fin, now = mkey(new Date()), c = finCalc(now);
-  const cnt = k => f.wishes.filter(w=>!w.done && w.prio===k).length;
-  const ws = f.wishes.filter(w=>!ui.pf || w.prio===ui.pf).sort((a,b)=>(a.done-b.done)||(prioRank(a.prio)-prioRank(b.prio))||((a.target||"9")).localeCompare(b.target||"9"));
-  const parc = f.wishes.filter(w=>!w.done && w.mode==="parcelado" && instPv(w)).reduce((a,w)=>a+instPv(w),0);
+  const f = S.fin, now = mkey(new Date()), c = finCalc(now), rows = wishRows();
+  const ws = rows.filter(r=>fMatch(r)).map(r=>r.w).sort((a,b)=>(wOff(a)-wOff(b))||(prioRank(a.prio)-prioRank(b.prio))||((a.target||"9")).localeCompare(b.target||"9"));
+  const dropped = f.wishes.filter(w=>w.dropped), avoided = dropped.reduce((a,w)=>a+priceOf(w),0);
+  const parc = f.wishes.filter(w=>!wOff(w) && w.mode==="parcelado" && instPv(w)).reduce((a,w)=>a+instPv(w),0);
   return `
-  <div class="row between" style="margin-bottom:14px"><div class="row"><span class="pill">juntar/mês: <b style="color:var(--ink)">${brl(c.save)}</b></span>${parc?`<span class="pill">parcelas planejadas: <b style="color:var(--ink)">${brl(parc)}/mês</b></span>`:""}</div><button class="p" data-act="wfnew">+ Nova meta</button></div>
+  <div class="row between" style="margin-bottom:14px"><div class="row"><span class="pill">juntar/mês: <b style="color:var(--ink)">${brl(c.save)}</b></span>${avoided?`<span class="pill save">você evitou: <b>${brl(avoided)}</b> em ${dropped.length} ${dropped.length===1?"compra":"compras"}</span>`:""}${parc?`<span class="pill">parcelas planejadas: <b style="color:var(--ink)">${brl(parc)}/mês</b></span>`:""}</div><button class="p" data-act="wfnew">+ Nova compra</button></div>
   ${(()=>{ const sv = svCalc(now); return sv.tracking ? `<div class="row" style="margin-bottom:12px"><span class="pill">guardado: <b style="color:var(--ink)">${brl(sv.total)}</b></span><span class="pill">reservado nas metas: <b style="color:var(--ink)">${brl(sv.reserved)}</b></span><span class="pill">livre: <b style="color:${sv.free<0?"var(--red)":"var(--green)"}">${brl(sv.free)}</b></span></div>` : ""; })()}
   ${ui.flash?`<div class="note good" style="margin-bottom:14px">${esc(ui.flash)}</div>`:""}
   ${ui.wf?wishForm():""}
-  <div class="row" style="margin-bottom:14px;gap:6px"><span class="sub">Prioridade:</span><button class="pill ${!ui.pf?"on":""}" data-pf="">Todas</button>${PRIOS.map(([k,l])=>`<button class="pill ${ui.pf===k?"on":""}" data-pf="${k}">${l} ${cnt(k)}</button>`).join("")}</div>
-  ${ws.length?`<div class="wgrid">${ws.map(w=>wishCard(w, now)).join("")}</div>`:`<div class="card"><div class="empty">Sua lista está vazia. Toque em “+ Nova meta”, cole o link e preencha o preço, ou compare vários modelos.</div></div>`}`;
+  ${rows.length ? catBar(rows) : ""}
+  ${ws.length?`<div class="wgrid">${ws.map(w=>wishCard(w, now)).join("")}</div>`
+    : rows.length ? `<div class="card"><div class="empty">Nenhuma compra com esses filtros. <button type="button" class="lnk" data-act="fclear">Limpar filtros</button></div></div>`
+    : `<div class="card"><div class="empty">Sua lista está vazia. Toque em “+ Nova compra” e cole o link do produto.</div></div>`}`;
 }
 
 /* ============ imagens ============ */
@@ -1398,6 +1577,7 @@ function syncDraft(){
   if(g("target")) d.target = g("target").value;
   if(g("saved")) d.saved = num(g("saved").value);
   if(g("prio")) d.prio = g("prio").value;
+  if(g("wcat")){ const [c, s] = g("wcat").value.split("|"); d.cat = c || ""; d.sub = s || ""; }
   f.querySelectorAll("[data-o]").forEach(el=>{
     const o = d.opts.find(x=>x.id===el.dataset.o); if(!o) return; const k = el.dataset.k, v = el.value;
     if(k==="cash"||k==="pv") o[k] = num(v); else if(k==="n") o.n = parseInt(v)||0; else if(k==="score") o.score = clamp(num(v),0,10); else if(k.slice(0,2)==="a:"){ o.attrs = o.attrs||{}; o.attrs[k.slice(2)] = v; } else o[k] = v;
@@ -1594,6 +1774,7 @@ document.addEventListener("click", e=>{
   }
   if(a==="themeset"){ const v = t.dataset.v; try{ if(v==="auto") localStorage.removeItem("rotino-theme"); else localStorage.setItem("rotino-theme", v); }catch(e){}
     ui.theme = v==="auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : v; applyTheme(); segOn(t); return; }
+  if(a==="zoompc"){ try{ localStorage.setItem("rotino-zoom-pc", t.dataset.v); }catch(e){} applyZoom(); segOn(t); toast(t.dataset.v==="1" ? "Tamanho normal no computador" : "Tamanho ajustado neste computador"); if(ui.prof==="menu") render(); return; }
   if(a==="zoomset"){ try{ localStorage.setItem("rotino-zoom", t.dataset.v); }catch(e){} applyZoom(); segOn(t); toast(t.dataset.v==="1" ? "Tamanho normal" : "Tamanho ajustado neste aparelho"); return; }
   if(a==="theme"){ ui.theme = ui.theme==="light" ? "dark" : "light"; try{ localStorage.setItem("rotino-theme", ui.theme); }catch(e){} applyTheme(); const pt = $("#pf-theme"); if(pt) pt.textContent = ui.theme==="light"?"Claro":"Escuro"; }
   if(a==="imcmore"){ ui.imcMore = !ui.imcMore; render(); }
@@ -1617,6 +1798,11 @@ document.addEventListener("click", e=>{
       if(v>0 && sv.tracking && v>sv.free+0.005){ ui.flash = `Você só tem ${brl(Math.max(0,sv.free))} livres. Registre um depósito em Dinheiro ou reserve um valor menor.`; render(); return; }
       ui.flash = ""; w.saved = Math.max(0, w.saved + v); save(); render(); }
   }
+  if(a==="hideset"){ try{ localStorage.setItem("rotino-hide", t.dataset.v); }catch(e){} segOn(t); render(); return; }
+  if(a==="hidevals"){ const h = !HIDDEN(); try{ localStorage.setItem("rotino-hide", h?"1":"0"); }catch(e){} render(); toast(h ? "Valores ocultos. Toque no olho para mostrar." : "Valores à mostra"); return; }
+  if(a==="wishdrop"){ const w = S.fin.wishes.find(x=>x.id===t.dataset.id); if(w){ w.dropped = !w.dropped; if(w.dropped) w.done = false;
+    const tot = priceOf(w); ui.flash = w.dropped ? (tot ? `Boa decisão: você evitou gastar ${brl(tot)}.${w.saved>0?` Os ${brl(w.saved)} reservados voltaram para o livre.`:""}` : "Compra marcada como desistida.") : "A compra voltou para a lista.";
+    save(); render(); } }
   if(a==="wishdone"){ const w = S.fin.wishes.find(x=>x.id===t.dataset.id); if(w){
     const dep = S.fin.sv.dep; w.done = !w.done; ui.flash = "";
     if(w.done){ if(w.saved>0 && svCalc(mkey(new Date())).total>0){ dep.push({id:uid(), wish:w.id, date:today(), value:-w.saved, dest:"Compra: "+(w.name||"meta")}); ui.flash = `Meta concluída. ${brl(w.saved)} saíram do total guardado (veja em Dinheiro).`; } }
@@ -1630,6 +1816,24 @@ document.addEventListener("click", e=>{
     if(!d.opts.length){ const first = normOpt({id:uid(), name:d.url.trim()?d.name:"", url:d.url, store:d.store, img:d.img, cash:d.cash, n:d.n, pv:d.pv});
       if(d.url.trim()) d.name = ""; d.opts.push(first, normOpt({id:uid()})); d.url=""; d.store=""; d.img=""; d.cash=0; d.n=0; d.pv=0; d.plans=[]; }
     render(); const ul = document.querySelectorAll('[data-k="url"]'); const nu = ul[ul.length-1]; if(nu) nu.focus({preventScroll:false}); }
+  /* filtros das metas */
+  if(a==="fcat"){ const k = t.dataset.k || "", inSheet = !!t.closest("#fpanel");
+    if(!k){ ui.fcat = ""; ui.fsub = ""; if(!inSheet && !t.dataset.keep){ ui.pf = ""; ui.fstore = ""; ui.fsheet = false; } }
+    else if(!inSheet && ui.fcat===k){ ui.fsheet = true; }
+    else { ui.fcat = k; ui.fsub = ""; const C = CATS_ALL().find(c=>c.k===k); ui.fsheet = !!(C && C.subs.length); }
+    render(); return; }
+  if(a==="fsub"){ ui.fsub = t.dataset.k || ""; render(); return; }
+  if(a==="fprio"){ ui.pf = t.dataset.k || ""; render(); return; }
+  if(a==="fstore"){ ui.fstore = t.dataset.k || ""; render(); return; }
+  if(a==="fsheet"){ ui.fsheet = true; render(); return; }
+  if(a==="fsheetclose"){ ui.fsheet = false; render(); return; }
+  if(a==="fclear"){ ui.fcat = ""; ui.fsub = ""; ui.pf = ""; ui.fstore = ""; render(); return; }
+  /* desfazer comparação: volta a ser um produto só, com a opção escolhida (ou a primeira preenchida) */
+  if(a==="cmpoff"){ syncDraft(); const d = ui.wd; if(!d) return;
+    const o = d.opts.find(x=>x.pick) || d.opts.find(x=>x.name.trim()||x.url.trim()||x.cash||(x.n&&x.pv)) || d.opts[0];
+    if(o){ d.url = o.url; d.store = o.store; d.img = o.img; d.cash = o.cash; d.n = o.n; d.pv = o.pv; if(o.name.trim()) d.name = o.name; }
+    d.opts = []; d.crit = []; d.plans = []; render();
+    toast(o && (o.name||o.url) ? `Voltou para um produto: ${o.name||"o primeiro"}` : "Comparação desfeita"); return; }
   if(a==="optadd"){ syncDraft(); if(ui.wd.opts.length>=MAXOPT){ toast("Máximo de "+MAXOPT+" produtos por comparação"); return; } const no = normOpt({id:uid()}); ui.wd.opts.push(no); ui.newOpt = no.id; render();
     const nb = document.querySelector('[data-optbox="'+no.id+'"]'); if(nb){ nb.classList.add("born"); const inp = nb.querySelector('input[data-k="name"]'); if(inp) inp.focus({preventScroll:true}); nb.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); } }
   if(a==="critadd"){ syncDraft(); const inp = $("#critin"); const v = (t.dataset.crit || (inp?inp.value:"")).trim().slice(0,30); if(v){ ui.wd.crit = normCrit([...(ui.wd.crit||[]), v]); } render(); const i2 = $("#critin"); if(i2 && !t.dataset.crit) i2.focus(); }
@@ -1666,7 +1870,7 @@ document.addEventListener("submit", e=>{
     const typed = url && !isLink(url) ? url : ""; if(typed) url = ""; // escreveu um nome no campo do link: vira o nome da meta
     const g = url ? guessFromUrl(url) : null;
     const data = { name:(d.name||"").trim() || (single ? (typed.slice(0,80) || (g&&g.name) || (g&&g.store) || "Compra sem nome") : "Comparação"),
-      plans: single ? normPlans(d.plans) : [],
+      plans: single ? normPlans(d.plans) : [], cat: WCATS.some(c=>c.k===d.cat)||d.cat==="outros" ? d.cat : "", sub: d.cat ? (d.sub||"") : "",
       url: single?url:"", store: single?((d.store||"").trim() || (g?g.store:"")):"", cash: single?d.cash:0, n: single?d.n:0, pv: single?d.pv:0,
       crit: single?[]:normCrit(d.crit), mode: d.mode==="parcelado" ? "parcelado" : "avista", prio:["alta","media","baixa"].includes(d.prio)?d.prio:"media", target:d.target||"", saved:d.saved||0, img: single?safeImg(d.img):"", opts };
     if(data.mode==="parcelado" && !(single ? (data.n&&data.pv) : opts.some(o=>o.n&&o.pv))) data.mode = "avista";
@@ -1686,9 +1890,11 @@ document.addEventListener("submit", e=>{
   if(kind==="wadd"){ const w = S.care.widgets[f.dataset.wid]; const nm = (fd.name||"").trim(); if(w && w.type==="checklist" && nm) w.items.push({id:uid(), name:nm.slice(0,60)}); }
   ui.adding = {}; save(); render();
 });
-document.addEventListener("input", e=>{ if(e.target && e.target.id==="pf-name") setProfName(e.target.value); });
+document.addEventListener("input", e=>{ if(e.target && e.target.id==="pf-name") setProfName(e.target.value);
+  if(e.target && e.target.id==="pf-hours"){ const h = parseInt(e.target.value); if(h>=1 && h<=100){ S.profile = Object.assign({}, S.profile, {hoursWeek:h}); save(); } } });
 document.addEventListener("change", e=>{
   const t = e.target;
+  if(t.closest && t.closest('form[data-form="wish"]')) queueMicrotask(syncDraft);
   if(t.id==="pf-name"){ setProfName(t.value); return; }
   if(t.name==="mode" && t.dataset && t.dataset.plan){ const f = t.closest("form"), [n,pv] = t.dataset.plan.split("|"); if(f && f.elements["n"]){ f.elements["n"].value = n; f.elements["pv"].value = fv(+pv); f.elements["n"].dataset.auto = f.elements["pv"].dataset.auto = "0"; if(ui.wd){ ui.wd.n = +n; ui.wd.pv = +pv; ui.wd.mode = "parcelado"; } updateWishSum(); } return; }
   if(t.id==="ah-file" && t.files && t.files[0]){ const f = t.files[0]; t.value = ""; const st = () => $("#ah-st");
@@ -1717,6 +1923,7 @@ document.addEventListener("input", e=>{
   const t = e.target;
   if(t.id && t.id.startsWith("ob-")){ onbPreview(); return; }
   const f = t.closest && t.closest('form[data-form="wish"]'); if(!f) return;
+  queueMicrotask(syncDraft); // o rascunho acompanha cada tecla: nenhum outro clique na tela apaga o que foi digitado
   if(t.dataset && t.dataset.o){
     if(t.dataset.k==="url"){ const g = guessFromUrl(t.value), box = t.closest("[data-optbox]"); if(g && box){ const nm = box.querySelector('[data-k="name"]'); if(nm && g.name && (!nm.value.trim() || nm.dataset.auto==="1")){ nm.value = g.name; nm.dataset.auto = "1"; } }
       const id = t.dataset.o; previewLink(id, t.value, applyPreviewOpt(id), box && box.querySelector(`[data-ofetch="${id}"]`)); }
@@ -1767,6 +1974,9 @@ const IC = {
   target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
   card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',
   rings:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4.4-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
   brush:'<path d="M20.5 3.5l-9.2 9.2"/><path d="M12.8 11.2l-2-2"/><path d="M9.6 11.3c-2.5-.5-4.9 1.1-4.9 3.6 0 1.4-.7 2.6-1.9 3.3 3.8 1.5 8.5-.3 8.5-4.2"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 6.5l2.6 1.5M17.2 16l2.6 1.5M4.2 17.5l2.6-1.5M17.2 8l2.6-1.5"/>',
   grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
@@ -1784,7 +1994,7 @@ const hctx = () => { const now = mkey(new Date()); return {now, c:finCalc(now), 
 /* ---- catálogo: widgets existentes ---- */
 const WID = {
   mes:{t:"Resumo do mês", d:"Entradas, saídas e resultado do mês", ic:"bars", size:"g", g:"Dinheiro"},
-  metas:{t:"Metas de compra", d:"As 3 metas mais próximas e o ritmo de cada uma", ic:"target", size:"g", g:"Dinheiro"},
+  metas:{t:"Compras planejadas", d:"As 3 compras mais próximas e o ritmo de cada uma", ic:"target", size:"g", g:"Dinheiro"},
   guardado:{t:"Guardado", d:"Total guardado e quanto já está reservado", ic:"wallet", size:"m", g:"Dinheiro"},
   fatura:{t:"Fatura do mês", d:"Total da fatura e gastos sem categoria", ic:"card", size:"m", g:"Dinheiro"},
   fixas:{t:"Contas fixas", d:"Quanto falta pagar neste mês", ic:"cal", size:"m", g:"Dinheiro"},
@@ -1798,7 +2008,7 @@ const WID = {
   planorapido:{t:"Plano alimentar rápido", d:"Refeições de hoje em resumo", ic:"food", size:"m", g:"Saúde"},
   plano:{t:"Plano alimentar", d:"Lista completa com marcação por refeição", ic:"food", size:"m", g:"Saúde"},
   peso:{t:"Peso e IMC", d:"Peso atual, meta, histórico e IMC", ic:"scale", size:"m", g:"Saúde"},
-  perfil:{t:"Perfil e metas de saúde", d:"Peso, altura, água e meta de atividades", ic:"gear", size:"m", g:"Saúde"},
+  perfil:{t:"Meu perfil de saúde", d:"Peso, altura, água e meta de atividades", ic:"gear", size:"m", g:"Saúde"},
   habitos:{t:"Outros hábitos", d:"Checklist de hábitos do dia", ic:"check", size:"m", g:"Saúde"},
   notas:{t:"Fora do plano e anotações", d:"Como foi o dia, em texto livre", ic:"note", size:"g", g:"Saúde"},
   semana:{t:"Últimos 7 dias", d:"Água ou atividade, refeições e minutos", ic:"bars", size:"g", g:"Saúde"}
@@ -1842,7 +2052,13 @@ function cleanWidgets(rw){
 }
 
 /* ---- renderizadores ---- */
-function wMes(){ const {now,c} = hctx(); return `<div class="card"><div class="hd"><h2>${esc(monthName(now))}</h2><span class="sub">${c.income?`juntando ${brl0(c.save)}/mês · livre ${brl0(c.afterSave)}`:"comece na aba Dinheiro"}</span></div>${triTiles(c)}</div>`; }
+function spendToday(c){
+  if(!c.income) return "";
+  const d = new Date(), dim = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(), rest = dim - d.getDate() + 1, left = c.afterSave;
+  if(left <= 0) return `<div class="today neg"><div><div class="sub">Pode gastar hoje</div><div class="big">${brl0(0)}</div></div><div class="sub">Este mês já passou ${brl0(-left)} do que sobra${c.save?", contando o que você planejou guardar":""}.</div></div>`;
+  return `<div class="today"><div><div class="sub">Pode gastar hoje</div><div class="big">${brl0(left/rest)}</div></div><div class="sub">Sobram ${brl0(left)} para ${rest} ${rest===1?"dia":"dias"}${c.save?`, já tirando ${brl0(c.save)} das compras planejadas`:""}.</div></div>`;
+}
+function wMes(){ const {now,c} = hctx(); return `<div class="card"><div class="hd"><h2>${esc(monthName(now))}</h2><span class="sub">${c.income?`juntando ${brl0(c.save)}/mês · livre ${brl0(c.afterSave)}`:"comece na aba Dinheiro"}</span></div>${spendToday(c)}${triTiles(c)}</div>`; }
 function wAneis(){
   const cr = S.care, d = careDay(curDay()), cups = cupsOf(d), plan = cr.plan, pdone = planDone(d), habDone = cr.habits.filter(h=>d.habits[h.id]).length;
   return `<div class="card"><div class="hd"><h2>Hoje eu preciso…</h2><span class="sub">${habDone}/${cr.habits.length} hábitos</span></div><div class="rings">
@@ -1869,8 +2085,8 @@ function wPeso(){
   return needSetup && !goalsHere ? goalsCard() : weightCard(ui.tab==="home"?3:undefined); }
 function wMetas(){
   const {now} = hctx(), f = S.fin, gp = goalPlan();
-  const goals = f.wishes.filter(w=>!w.done).sort((a,b)=>(prioRank(a.prio)-prioRank(b.prio))||(a.target||"9").localeCompare(b.target||"9")).slice(0,3);
-  return `<div class="card"><div class="hd"><h2>Metas de compra</h2><button class="sm" data-go="compras">Ver todas</button></div>
+  const goals = f.wishes.filter(w=>!wOff(w)).sort((a,b)=>(prioRank(a.prio)-prioRank(b.prio))||(a.target||"9").localeCompare(b.target||"9")).slice(0,3);
+  return `<div class="card"><div class="hd"><h2>Compras planejadas</h2><button class="sm" data-go="compras">Ver todas</button></div>
       ${goals.length?goals.map(w=>{ const tot=priceOf(w), p = tot?clamp(w.saved/tot*100,0,100):0, st = wishStatus(w), mo = w.target && w.mode!=="parcelado" ? Math.max(0,tot-w.saved)/monthsUntil(w.target,now):0;
         return `<div class="item"><div style="width:62px">${ring(p,"var(--green)",Math.round(p)+"%","")}</div><div class="t"><b>${esc(w.name)}</b><div class="sub">${tot?`${brl0(w.saved)} de ${brl0(tot)}`:"preço a definir"}${w.target?` · até ${esc(monthShort(w.target))}/${w.target.slice(0,4)}`:""}${mo?` · ${brl0(mo)}/mês`:""}${gp[w.id]&&gp[w.id].date?` · previsto ${esc(monthShort(gp[w.id].date))}/${gp[w.id].date.slice(0,4)}`:""}</div></div><span class="row" style="gap:6px"><span class="tag ${w.prio||"media"}">${prioLabel(w.prio)}</span>${st?`<span class="tag ${st.c}">${st.t}</span>`:""}</span></div>`; }).join(""):`<div class="empty">Adicione uma meta de compra e acompanhe aqui.</div>`}</div>`;
 }
@@ -2028,7 +2244,7 @@ function widgetsHtml(page){
 }
 function wBar(page, lead){
   const edit = ui.edit===page;
-  if(!edit) return `<div class="row between" style="margin-bottom:16px;align-items:center"><div class="row">${lead||""}</div><button class="sm pers" data-act="wdedit">${icon("brush",20,"currentColor",2.2)} Personalizar</button></div>`;
+  if(!edit) return lead ? `<div class="row" style="margin-bottom:16px;align-items:center">${lead}</div>` : "";
   return `<div class="wbar"><div class="sub" style="flex:1 1 240px">Arraste pelo ícone de pontos para reordenar. Use as setas para trocar o tamanho e o X para remover.</div>
     <div class="row"><button class="sm" data-act="wdopen">${icon("plus",16)} Adicionar</button><button class="sm" data-act="wdreset">Restaurar padrão</button><button class="p sm" data-act="wdedit">Concluir</button></div></div>`;
 }
@@ -2039,7 +2255,7 @@ function suggestions(page){
   const tpl = (k, why) => { if(TPL[k] && !dis.includes(k) && !Object.values(cr.widgets).some(w=>w.name===TPL[k].cfg.name)) out.push({key:k, kind:"tpl", t:TPL[k].t, d:why||TPL[k].d, ic:TPL[k].ic}); };
   const now = mkey(new Date());
   if(page==="home"){
-    if(f.wishes.some(x=>!x.done)) wid("metas","Você tem metas de compra em andamento");
+    if(f.wishes.some(x=>!wOff(x))) wid("metas","Você tem compras planejadas em andamento");
     if(f.spend.some(x=>billOf(x)===now)) wid("fatura","Acompanhe a fatura deste mês");
     if(f.fixed.length) wid("fixas","Veja o que falta pagar nas contas fixas");
     if(svCalc(now).total>0 || f.sv.goal) wid("guardado","Quanto você já guardou");
@@ -2089,7 +2305,8 @@ function paintProfile(){
 function setProfName(v){ S.profile = Object.assign({}, S.profile, {name:String(v).trim().slice(0,40)}); save(); paintProfile(); }
 function popHtml(){
   const cl = window.RotinoCloud && RotinoCloud.user, P = ui.pop || {}, mob = innerWidth <= 860;
-  const pos = mob ? `top:${Math.round((P.b||56)+8)}px;right:12px` : `left:${Math.round((P.r||240)+10)}px;bottom:${Math.max(12,Math.round(innerHeight-(P.b||innerHeight-12)))}px`;
+  const zf = pageZoom(), vh = innerHeight/zf;
+  const pos = mob ? `top:${Math.round((P.b||56)/zf+8)}px;right:12px` : `left:${Math.round((P.r||240)/zf+10)}px;bottom:${Math.max(12,Math.round(vh-(P.b?P.b/zf:vh-12)))}px`;
   return `<button class="scrim clear" data-act="profclose" aria-label="Fechar"></button>
   <div class="pop" role="menu" aria-label="Perfil" style="${pos}">
     <div class="pop-hd">${avatar(52)}<div class="pop-id"><b>${esc(pname()||(cl&&cl.name)||"Seu perfil")}</b><div class="sub">${cl?esc(cl.email):"Dados neste navegador"}</div></div></div>
@@ -2103,7 +2320,14 @@ const themeMode = () => { try{ const v = localStorage.getItem("rotino-theme"); r
 /* tamanho da tela no celular: 1 (normal), 0.9 (compacto), 0.82 (menor). Fica só neste aparelho. */
 const ZOOMS = [["1","Normal"],["0.9","Compacto"],["0.82","Menor"]];
 const zoomMode = () => { try{ const v = localStorage.getItem("rotino-zoom"); return ZOOMS.some(z=>z[0]===v) ? v : "1"; }catch(e){ return "1"; } };
-function applyZoom(){ const m = document.querySelector('meta[name=viewport]'); if(!m) return; const z = (screen.width <= 860 || innerWidth <= 860) ? zoomMode() : "1"; m.content = "width=device-width, initial-scale=" + z; }
+/* tamanho no computador: 1 (normal), 0.9 (compacto), 0.8 (menor), aplicado com zoom na página toda. Fica só neste computador. */
+const ZOOMS_PC = [["1","Normal"],["0.9","Compacto"],["0.8","Menor"]];
+const zoomPcMode = () => { try{ const v = localStorage.getItem("rotino-zoom-pc"); return ZOOMS_PC.some(z=>z[0]===v) ? v : "1"; }catch(e){ return "1"; } };
+const pageZoom = () => parseFloat(document.documentElement.style.zoom) || 1;
+function applyZoom(){
+  const m = document.querySelector('meta[name=viewport]'); if(m){ const z = (screen.width <= 860 || innerWidth <= 860) ? zoomMode() : "1"; m.content = "width=device-width, initial-scale=" + z; }
+  document.documentElement.style.zoom = screen.width > 860 && zoomPcMode() !== "1" ? zoomPcMode() : "";
+}
 const segc = (act, cur, opts, label) => `<div class="segc" role="radiogroup" aria-label="${label}">${opts.map(([v,l])=>`<button type="button" role="radio" aria-checked="${cur===v}" class="${cur===v?"on":""}" data-act="${act}" data-v="${v}">${l}</button>`).join("")}</div>`;
 const segOn = t => t.parentNode.querySelectorAll("button").forEach(b=>{ const on = b===t; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
 function profHtml(){
@@ -2115,6 +2339,8 @@ function profHtml(){
     <div class="row" style="flex-wrap:nowrap;gap:14px;margin:6px 0 14px">${avatar(60)}<label class="fld grow" style="margin:0">Como quer ser chamado<input id="pf-name" value="${esc(pname())}" placeholder="${esc((cl&&cl.name)||"Seu nome")}" maxlength="40" autocomplete="given-name"></label></div>
     <div class="item" style="flex-wrap:wrap"><div class="t" style="flex:1 1 100%"><b>${pic?"Cor da borda da foto":"Cor do perfil"}</b><div class="sub">${pic?"A foto vem da sua conta Google. A cor escolhida vira a borda.":"Aparece no círculo com a sua inicial."}</div></div><div class="row" style="gap:8px;flex-wrap:wrap" role="radiogroup" aria-label="Cor do perfil">${AVC.map(([k,n,c])=>`<button type="button" class="swt ${((S.profile||{}).color||"creme")===k?"on":""}" role="radio" aria-checked="${((S.profile||{}).color||"creme")===k}" aria-label="${n}" title="${n}" data-act="profcolor" data-c="${k}" style="background:${c||"var(--selecao)"}"></button>`).join("")}</div></div>
 
+    <div class="item" style="flex-wrap:wrap"><div class="t"><b>Horas de trabalho por semana</b><div class="sub">Usado para mostrar quanto tempo de trabalho cada compra custa.</div></div><input id="pf-hours" type="number" inputmode="numeric" min="1" max="100" value="${hoursWeek()}" style="width:90px" aria-label="Horas de trabalho por semana"></div>
+
     <div class="cfg-h">Conta</div>
     ${cl ? `<div class="item"><div class="t"><b>${esc(cl.email)}</b><div class="sub">${pic?"Entrou com o Google":"Entrou com e-mail e senha"}</div></div><button class="sm out" data-act="signout">Sair</button></div>`
          : `<div class="item"><div class="t"><b>Sem conta</b><div class="sub">Os dados ficam só neste navegador.</div></div><a class="sm btnlink" href="/entrar/">Entrar</a></div>`}
@@ -2122,6 +2348,8 @@ function profHtml(){
 
     <div class="cfg-h">Aparência</div>
     <div class="item" style="flex-wrap:wrap"><div class="t"><b>Tema</b><div class="sub">Automático segue o modo claro ou escuro do aparelho.</div></div>${segc("themeset", themeMode(), [["light","Claro"],["dark","Escuro"],["auto","Automático"]], "Tema")}</div>
+    <div class="item" style="flex-wrap:wrap"><div class="t"><b>Ocultar valores</b><div class="sub">Esconde os valores em R$ para abrir o app em público. Também pelo olho no topo da tela.</div></div>${segc("hideset", HIDDEN()?"1":"0", [["0","Mostrar"],["1","Ocultar"]], "Ocultar valores")}</div>
+    <div class="item" style="flex-wrap:wrap"><div class="t"><b>Tamanho no computador</b><div class="sub">Deixa tudo um pouco menor no PC para ver mais coisas de uma vez. Vale só neste computador.</div></div>${segc("zoompc", zoomPcMode(), ZOOMS_PC, "Tamanho no computador")}</div>
     <div class="item" style="flex-wrap:wrap"><div class="t"><b>Tamanho no celular</b><div class="sub">Diminui textos, botões e cartões para caber mais na tela. Vale só neste aparelho.</div></div>${segc("zoomset", zoomMode(), ZOOMS, "Tamanho no celular")}</div>
 
     <div class="cfg-h">Dados</div>
@@ -2282,7 +2510,7 @@ document.addEventListener("keydown", e=>{
 const FX = (()=>{
   const RM = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
   const EASE = "cubic-bezier(.2,.7,.2,1)";
-  let last = null;
+  let last = null, prevTab = null; // a aba já mudou quando o render roda; guardamos a anterior aqui
   const ITEMS = ".item,.wc,.chk,.optbox,.chip.crit,.cmx td.ch,.row.habit";
   const sel = el => { if(!el || !el.tagName) return ""; let q = el.tagName.toLowerCase(); const d = el.dataset||{};
     Object.keys(d).forEach(k=>{ q += "[data-"+k.replace(/[A-Z]/g,m=>"-"+m.toLowerCase())+"=\""+String(d[k]).replace(/["\\]/g,"\\$&")+"\"]"; });
@@ -2298,11 +2526,54 @@ const FX = (()=>{
     const items = {}; document.querySelectorAll(ITEMS).forEach(el=>{ const k = el.className+"|"+(el.textContent||"").replace(/\s+/g," ").trim().slice(0,80); items[k] = (items[k]||0)+1; });
     const bars = [...document.querySelectorAll(".bar i")].map(el=>el.style.width||""), rings = [...document.querySelectorAll("svg circle[stroke-dashoffset]")].map(el=>el.getAttribute("stroke-dashoffset"));
     const cups = document.querySelectorAll(".cup.on").length;
-    return {items, bars, rings, cups, tab:ui.tab, month:ui.month, day:ui.day, wid:ui.cmpView, sheet:!!ui.sheet};
+    const tb = document.querySelector("#tabs button.on");
+    return {items, bars, rings, cups, tab:ui.tab, ptab:prevTab, month:ui.month, day:ui.day, wid:ui.cmpView, sheet:!!ui.sheet,
+      tabOld: tb ? {l:tb.offsetLeft, t:tb.offsetTop, w:tb.offsetWidth, h:tb.offsetHeight} : null,
+      fpanel: !!document.querySelector("#fpanel"), wf: !!document.querySelector('form[data-form="wish"]')};
   }
   function anim(el, kf, o){ try{ return el.animate(kf, Object.assign({duration:260, easing:EASE}, o||{})); }catch(_){} }
+  /* abre um bloco crescendo de altura 0 até o tamanho real */
+  function grow(el, dur){ if(!el) return; const h = el.offsetHeight; if(!h) return; const ov = el.style.overflow; el.style.overflow = "hidden";
+    const a = anim(el, [{height:"0px", opacity:0},{height:h+"px", opacity:1}], {duration:dur||300}); const end = ()=>{ el.style.overflow = ov; }; if(a) a.onfinish = a.oncancel = end; else end(); }
+  /* números contam do zero até o valor (R$ e inteiros) */
+  function countUp(els){
+    els.forEach(el=>{ const txt = el.textContent; if(!txt || /•/.test(txt) || el.__counting) return;
+      const neg = /^\s*-/.test(txt) || /-R\$/.test(txt), dec = /,\d{2}(?!\d)/.test(txt) ? 2 : 0;
+      const val = parseFloat(txt.replace(/[^\d,]/g,"").replace(",", ".")); if(!(val>0)) return;
+      const pre = txt.slice(0, txt.search(/\d/)), post = txt.slice(txt.search(/\d[\d.,]*\D*$/) + (txt.match(/\d[\d.,]*/g)||[""]).pop().length);
+      const fmt = v => pre + v.toLocaleString("pt-BR", {minimumFractionDigits:dec, maximumFractionDigits:dec}) + post;
+      const t0 = performance.now(), D = 650; el.__counting = true;
+      const step = now => { const k = Math.min(1, (now-t0)/D), e = 1 - Math.pow(1-k, 3); if(!el.isConnected){ return; }
+        if(k < 1){ el.textContent = fmt(val*e); requestAnimationFrame(step); } else { el.textContent = txt; el.__counting = false; } };
+      requestAnimationFrame(step); });
+  }
+  /* a pílula do menu desliza da aba anterior para a nova */
+  function glide(o){
+    const nb = document.querySelector("#tabs button.on"), tabs = $("#tabs"); if(!o || !nb || !tabs) return;
+    const n = {l:nb.offsetLeft, t:nb.offsetTop, w:nb.offsetWidth, h:nb.offsetHeight}; if(o.l===n.l && o.t===n.t) return;
+    const cs = getComputedStyle(nb), g = document.createElement("i"); g.className = "tabglide";
+    Object.assign(g.style, {left:o.l+"px", top:o.t+"px", width:o.w+"px", height:o.h+"px", background:cs.backgroundColor, borderRadius:cs.borderRadius});
+    tabs.appendChild(g); nb.classList.add("glide-to");
+    const a = anim(g, [{left:o.l+"px", top:o.t+"px", width:o.w+"px", height:o.h+"px"},{left:n.l+"px", top:n.t+"px", width:n.w+"px", height:n.h+"px"}], {duration:340, easing:"cubic-bezier(.3,.7,.2,1)"});
+    const end = ()=>{ g.remove(); nb.classList.remove("glide-to"); }; if(a) a.onfinish = a.oncancel = end; else end();
+  }
+  /* troca de aba: cabeçalho, blocos em sequência, barras, anéis e números */
+  function enterTab(b){
+    glide(b.tabOld);
+    const hd = $("#head"); if(hd) anim(hd, [{opacity:0, transform:"translateY(-4px)"},{opacity:1, transform:"none"}], {duration:320});
+    const app = $("#app"); if(!app) return;
+    const blocks = []; [...app.children].forEach(el=>{ if(el.matches(".wg,.wgrid,.grid")) blocks.push(...el.children); else blocks.push(el); });
+    blocks.filter(el=>el.offsetHeight).slice(0,16).forEach((el,i)=>anim(el, [{opacity:0, transform:"translateY(12px)"},{opacity:1, transform:"none"}], {duration:420, delay:Math.min(i,10)*45, fill:"backwards"}));
+    app.querySelectorAll(".bar i").forEach((el,i)=>{ const w = el.style.width; if(w && w!=="0%") anim(el, [{width:"0%"},{width:w}], {duration:800, delay:160+Math.min(i,8)*40, fill:"backwards"}); });
+    app.querySelectorAll("svg circle[stroke-dashoffset]").forEach((el,i)=>{ const r = parseFloat(el.getAttribute("r"))||0, to = el.getAttribute("stroke-dashoffset"); if(r && to!=null) anim(el, [{strokeDashoffset:String(2*Math.PI*r)},{strokeDashoffset:to}], {duration:900, delay:160+i*60, fill:"backwards"}); });
+    countUp([...app.querySelectorAll(".today .big, .tile .val, .wc .price")].slice(0,12));
+  }
   function after(b){
+    const changed = b && b.ptab!==null && b.ptab!==ui.tab; prevTab = ui.tab;
     if(!b || RM()) return;
+    if(changed) enterTab(b);
+    if(!b.fpanel){ const fp = document.querySelector("#fpanel"); if(fp) grow(fp, 320); }
+    if(!b.wf){ const wf = document.querySelector('form[data-form="wish"]'); if(wf) grow(wf.closest(".card"), 340); }
     const same = b.tab===ui.tab && b.month===ui.month && b.day===ui.day;
     // 1. o que acabou de ser clicado
     const L = last; last = null;
@@ -2331,6 +2602,15 @@ const FX = (()=>{
     // 4. painéis que abrem (formulários, sheets, comparação)
     const cmw = document.querySelector("#cmpwrap .cmsheet:not(.still) .cmx"); if(cmw){ cmw.querySelectorAll("tbody tr").forEach((tr,i)=>anim(tr, [{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}], {duration:320, delay:80+i*28, fill:"backwards"})); }
   }
+  // minimizar filtros e cancelar o formulário: o bloco encolhe antes de sumir
+  document.addEventListener("click", e=>{
+    const t = e.target.closest && e.target.closest('[data-act="fsheetclose"],[data-act="wfclose"]'); if(!t) return;
+    if(t.__go){ t.__go = false; return; } if(RM()) return;
+    const box = t.dataset.act==="fsheetclose" ? document.querySelector("#fpanel") : (t.closest('form[data-form="wish"]')||t).closest(".card"); if(!box) return;
+    e.stopImmediatePropagation(); e.preventDefault(); box.style.overflow = "hidden";
+    anim(box, [{height:box.offsetHeight+"px", opacity:1},{height:"0px", opacity:0, marginTop:"0px", marginBottom:"0px", paddingTop:"0px", paddingBottom:"0px"}], {duration:240, fill:"forwards", easing:"cubic-bezier(.4,0,.6,1)"});
+    setTimeout(()=>{ t.__go = true; t.click(); }, 230);
+  }, true);
   // exclusão: o item sai antes de sumir
   document.addEventListener("click", e=>{
     const t = e.target.closest && e.target.closest('[data-del],[data-act="witemdel"],[data-act="optdel"],[data-act="critdel"],[data-act="wddel"]');

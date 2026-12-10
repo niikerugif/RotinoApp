@@ -173,6 +173,7 @@ svg text{fill:var(--mute);font-size:11px}
 .anim .grid>*:nth-child(5){animation-delay:.2s}.anim .grid>*:nth-child(6){animation-delay:.25s}.anim .grid>*:nth-child(n+7){animation-delay:.3s}
 .anim .wgrid>.wc:nth-child(2){animation-delay:.06s}.anim .wgrid>.wc:nth-child(3){animation-delay:.12s}.anim .wgrid>.wc:nth-child(n+4){animation-delay:.18s}
 .anim .bar i{animation:grow .8s cubic-bezier(.2,.7,.2,1) both}
+@media (min-width:861px){ .anim .grid>*,.anim .wgrid>.wc,.anim>.card,.anim .wd,.anim .bar i{animation:none!important} }
 .tabs button,button,.pill{transition:background .2s,color .2s,transform .15s}
 button:active,.pill:active{transform:scale(.96)}
 svg circle{transition:stroke-dashoffset .8s ease}
@@ -2528,7 +2529,7 @@ const FX = (()=>{
     if(el.id) q += "#"+CSS.escape(el.id); return q; };
   const kindOf = el => el.matches('input[type=checkbox],input[type=radio]') ? "check" : el.matches("[data-cup]") ? "cup" : el.matches('.sw,[data-act="profcolor"]') ? "swatch" : "tap";
   function mark(e){
-    if(RM()) return; const t = e.target.closest && e.target.closest('button,.pill,input[type=checkbox],input[type=radio],select,summary,label.pill'); if(!t || t.disabled) return;
+    if(RM()) return; const t = e.target.closest && e.target.closest('button,.pill,input[type=checkbox],input[type=radio],select,summary,label.pill'); if(!t || t.disabled || t.closest('#tabs')) return;
     const q = sel(t); if(q.length<4 || q==="button" || q==="input") { last = {q:"", kind:kindOf(t), text:(t.textContent||"").trim().slice(0,30), tag:t.tagName}; }
     else last = {q, kind:kindOf(t)};
     clearTimeout(mark.t); mark.t = setTimeout(()=>{ last = null; }, 600);
@@ -2566,16 +2567,19 @@ const FX = (()=>{
     Object.assign(g.style, {left:o.l+"px", top:o.t+"px", width:o.w+"px", height:o.h+"px", background:cs.backgroundColor, borderRadius:cs.borderRadius});
     tabs.appendChild(g); nb.classList.add("glide-to");
     const a = anim(g, [{left:o.l+"px", top:o.t+"px", width:o.w+"px", height:o.h+"px"},{left:n.l+"px", top:n.t+"px", width:n.w+"px", height:n.h+"px"}], {duration:340, easing:"cubic-bezier(.3,.7,.2,1)"});
-    const end = ()=>{ g.remove(); nb.classList.remove("glide-to"); }; if(a) a.onfinish = a.oncancel = end; else end();
+    const end = ()=>{ nb.style.transition = "none"; nb.classList.remove("glide-to"); void nb.offsetWidth; g.remove(); requestAnimationFrame(()=>{ nb.style.transition = ""; }); }; if(a) a.onfinish = a.oncancel = end; else end();
   }
   /* troca de aba: cabeçalho, blocos em sequência, barras, anéis e números */
+  const desk = () => matchMedia("(min-width:861px)").matches;
   function enterTab(b){
+    if(desk()){
+      const app = $("#app"); if(app) anim(app, [{opacity:0},{opacity:1}], {duration:180, easing:"ease-out"});
+      const nb = document.querySelector("#tabs button.on"); if(nb){ const bg = getComputedStyle(nb).backgroundColor; nb.style.transition = "none"; const a = anim(nb, [{backgroundColor:"transparent"},{backgroundColor:bg}], {duration:180, easing:"ease-out"}); const done = ()=>{ nb.style.transition = ""; }; if(a) a.onfinish = a.oncancel = done; else done(); }
+      return;
+    }
     glide(b.tabOld);
     const hd = $("#head"); if(hd) anim(hd, [{opacity:0, transform:"translateY(-4px)"},{opacity:1, transform:"none"}], {duration:320});
     const app = $("#app"); if(!app) return;
-    const blocks = []; [...app.children].forEach(el=>{ if(el.matches(".wg,.wgrid,.grid")) blocks.push(...el.children); else blocks.push(el); });
-    blocks.filter(el=>el.offsetHeight).slice(0,16).forEach((el,i)=>anim(el, [{opacity:0, transform:"translateY(12px)"},{opacity:1, transform:"none"}], {duration:420, delay:Math.min(i,10)*45, fill:"backwards"}));
-    app.querySelectorAll(".bar i").forEach((el,i)=>{ const w = el.style.width; if(w && w!=="0%") anim(el, [{width:"0%"},{width:w}], {duration:800, delay:160+Math.min(i,8)*40, fill:"backwards"}); });
     app.querySelectorAll("svg circle[stroke-dashoffset]").forEach((el,i)=>{ const r = parseFloat(el.getAttribute("r"))||0, to = el.getAttribute("stroke-dashoffset"); if(r && to!=null) anim(el, [{strokeDashoffset:String(2*Math.PI*r)},{strokeDashoffset:to}], {duration:900, delay:160+i*60, fill:"backwards"}); });
     countUp([...app.querySelectorAll(".today .big, .tile .val, .wc .price")].slice(0,12));
   }
@@ -2585,7 +2589,7 @@ const FX = (()=>{
     if(changed) enterTab(b);
     if(!b.fpanel){ const fp = document.querySelector("#fpanel"); if(fp) grow(fp, 320); }
     if(!b.wf){ const wf = document.querySelector('form[data-form="wish"]'); if(wf) grow(wf.closest(".card"), 340); }
-    const same = b.tab===ui.tab && b.month===ui.month && b.day===ui.day;
+    const same = !changed && b.month===ui.month && b.day===ui.day; // trocar de aba não é "item novo"
     // 1. o que acabou de ser clicado
     const L = last; last = null;
     if(L){

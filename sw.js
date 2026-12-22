@@ -33,3 +33,12 @@ self.addEventListener("fetch", e => {
   }
   e.respondWith(caches.match(r).then(m => { const net = fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; }).catch(() => m); return m || net; }));
 });
+/* aviso de conta vencendo: o servidor manda, o aparelho mostra; tocar abre o app */
+self.addEventListener("push", e => {
+  let m = {}; try { m = e.data.json(); } catch (err) {}
+  e.waitUntil(self.registration.showNotification(m.title || "Rotino", { body: m.body || "", tag: m.tag || "rotino", renotify: true, icon: "/assets/icons/icon-192.png", lang: "pt-BR" }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(l => { const c = l.find(x => new URL(x.url).pathname.startsWith("/app")); return c ? c.focus() : self.clients.openWindow("/app/"); }));
+});

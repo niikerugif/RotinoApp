@@ -21,7 +21,7 @@
     var h = { "Content-Type": "application/json" }; if (tok()) h.Authorization = "Bearer " + tok();
     return fetch(base + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok) { var e = new Error(j.error || "http " + r.status); e.status = r.status; throw e; }
+        if (!r.ok) { var e = new Error(j.error || "http " + r.status); e.status = r.status; e.body = j; throw e; }
         return j;
       });
     });
@@ -60,6 +60,14 @@
   B.signOut = function () { setTok(""); return Promise.resolve(); };
   /* lê o link de um produto no servidor: {ok, name, image, cash, n, pv} */
   B.preview = function (url) { return call("GET", "/preview?url=" + encodeURIComponent(url)); };
-  B.load = function () { return call("GET", "/data").then(function (j) { return j.data ? { data: j.data, updated_at: j.updated_at } : null; }); };
-  B.save = function (obj) { return call("PUT", "/data", { data: obj }).then(function () {}); };
+  /* aviso de conta vencendo */
+  B.push = {
+    key: function () { return call("GET", "/push/key"); },
+    on: function (o) { return call("POST", "/push/on", o); },
+    off: function (o) { return call("POST", "/push/off", o); }
+  };
+  /* since: versão que já temos; se não mudou, volta {same:true} sem baixar tudo */
+  B.load = function (since) { return call("GET", "/data" + (since ? "?since=" + encodeURIComponent(since) : "")).then(function (j) { return j.same ? { same: true } : j.data ? { data: j.data, updated_at: j.updated_at } : null; }); };
+  /* base: versão em que as mudanças foram feitas; erro 409 = outro aparelho gravou depois (e.body traz os dados atuais) */
+  B.save = function (obj, base) { return call("PUT", "/data", { data: obj, base: base }); };
 })();

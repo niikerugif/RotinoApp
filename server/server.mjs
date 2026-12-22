@@ -7,6 +7,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { createStore } from "./store.mjs";
 import { preview } from "./preview.mjs";
+import { vapidKeys, cleanSub, cleanTz, sendPush, remind } from "./push.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const env = (k, d = "") => process.env[k] ?? d;
@@ -22,6 +23,8 @@ const MAX_BODY = 5 * 1024 * 1024;
 if (SECRET.length < 32) { console.error("Defina AUTH_SECRET com pelo menos 32 caracteres (ex.: openssl rand -hex 32)."); process.exit(1); }
 
 const store = await createStore(env("STORE", "file"), env("DATA_DIR", path.join(here, "data")));
+
+const PUSH = store.putPush ? vapidKeys(SECRET) : null; // store próprio sem as funções de aviso: o recurso some do app
 
 // ---- tokens assinados (HS256) ----
 const b64 = b => Buffer.from(b).toString("base64url");
@@ -115,11 +118,38 @@ async function api(req, res, url, cors) {
       if (limited("pv:" + u.id, 40, 10 * 6e4)) return fail(res, 429, "too many requests", cors);
       return ok(res, 200, await preview(url.searchParams.get("url")), cors);
     }
-    if (req.method === "GET" && p === "/data") { const r = await store.getData(u.id); return ok(res, 200, r || { data: null }, cors); }
+    // aviso de conta vencendo (ver push.mjs)
+    if (req.method === "GET" && p === "/push/key") return ok(res, 200, { key: PUSH ? PUSH.publicKey : "" }, cors);
+    if (req.method === "POST" && (p === "/push/on" || p === "/push/off")) {
+      if (!PUSH) return fail(res, 501, "push disabled", cors);
+      if (limited("push:" + u.id, 60)) return fail(res, 429, "too many requests", cors);
+      const b = await body(req);
+      if (p === "/push/off") { await store.delPush(String(b.endpoint || ""), u.id); return ok(res, 200, { ok: true }, cors); }
+      const sub = cleanSub(b.sub); if (!sub) return fail(res, 400, "invalid subscription", cors);
+      // contato exigido pelos serviços de aviso: o endereço do próprio site, nunca o e-mail da pessoa
+      const site = /^https:\/\/[a-z0-9.-]+$/i.test(req.headers.origin || "") ? req.headers.origin : "https://" + String(req.headers.host || "rotino.app").replace(/:\d+$/, "");
+      const mine = (await store.listPush()).filter(r => r.user_id === u.id && r.endpoint !== sub.endpoint);
+      if (mine.length >= 10) await store.delPush(mine[0].endpoint, u.id);
+      await store.putPush({ endpoint: sub.endpoint, user_id: u.id, sub, tz: cleanTz(b.tz), contact: site });
+      if (b.hello) {
+        const r = await sendPush(PUSH, site, sub, { title: "Avisos ligados", body: "O Rotino avisa quando uma conta estiver para vencer.", tag: "rotino-contas" });
+        if (r === "gone") { await store.delPush(sub.endpoint, u.id); return fail(res, 400, "invalid subscription", cors); }
+      }
+      return ok(res, 200, { ok: true }, cors);
+    }
+    if (req.method === "GET" && p === "/data") {
+      const r = await store.getData(u.id), since = url.searchParams.get("since");
+      if (r && since && since === r.updated_at) return ok(res, 200, { same: true, updated_at: r.updated_at }, cors); // nada mudou desde a última vez
+      return ok(res, 200, r || { data: null }, cors);
+    }
     if (req.method === "PUT" && p === "/data") {
       const b = await body(req);
       if (!b.data || typeof b.data !== "object" || Array.isArray(b.data)) return fail(res, 400, "invalid data", cors);
-      const r = await store.putData(u.id, b.data); return ok(res, 200, { updated_at: r.updated_at }, cors);
+      let base; // versão que o aparelho tinha; sem ela (app antigo ainda aberto), grava por cima como antes
+      if (b.base !== undefined) { base = String(b.base || ""); if (base && !(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(base) && Date.parse(base))) return fail(res, 400, "invalid base", cors); }
+      const r = await store.putData(u.id, b.data, base);
+      if (!r) return ok(res, 409, { error: "conflict", ...(await store.getData(u.id) || { data: null, updated_at: "" }) }, cors); // outro aparelho gravou antes: o app junta e manda de novo
+      return ok(res, 200, { updated_at: r.updated_at }, cors);
     }
     return fail(res, 404, "not found", cors);
   } catch (e) {
@@ -157,3 +187,10 @@ http.createServer(async (req, res) => {
   if (SERVE && (req.method === "GET" || req.method === "HEAD")) return serve(req, res, url);
   fail(res, 404, "not found");
 }).listen(PORT, () => console.log(`Rotino em http://localhost:${PORT}  (store: ${env("STORE", "file")}, estático: ${SERVE ? "sim" : "não"}, Google: ${GOOGLE_ID ? "sim" : "não"})`));
+
+// ---- avisos de conta vencendo: confere a cada 10 minutos ----
+if (PUSH) {
+  let busy = false;
+  const tick = async () => { if (busy) return; busy = true; try { await remind(store, PUSH); } catch (e) { console.error("avisos:", e.message); } busy = false; };
+  setTimeout(tick, 15e3); setInterval(tick, 10 * 6e4);
+}

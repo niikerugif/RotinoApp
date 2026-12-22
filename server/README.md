@@ -40,6 +40,12 @@ Um store é um arquivo que exporta `default async function (dir)` devolvendo cin
 O navegador recebe um token do Google, o servidor confere com o Google se ele é válido e para este app, e só então cria a sessão.
 Se o e-mail já tem conta (por senha ou por Google), o Google entra nessa mesma conta. O contrário não vale: quem se cadastrou só com Google não define senha depois.
 
+## Aviso de conta vencendo
+
+O servidor confere a cada 10 minutos e, das 9h às 21h no fuso de cada aparelho, manda no máximo uma notificação por dia com as contas fixas não pagas que vencem hoje ou amanhã. Contas no cartão ficam de fora, e o texto não mostra valores.
+Não há nada para configurar: as chaves saem do `AUTH_SECRET` (`push.mjs`). Precisa de HTTPS e de um servidor que fique ligado. No iPhone, só funciona com o app instalado na Tela de Início.
+Um store próprio precisa de mais quatro funções: `putPush`, `listPush`, `markPush` e `delPush`. Sem elas, o recurso não aparece no app.
+
 ## Contrato da API
 
 Se preferir escrever o seu backend em outra linguagem, é só seguir isto. Tudo em JSON, token no cabeçalho `Authorization: Bearer ...`.
@@ -50,8 +56,11 @@ Se preferir escrever o seu backend em outra linguagem, é só seguir isto. Tudo 
 | `POST /api/auth/login` | `{email, password}` | `{token, user}` ou 401 |
 | `POST /api/auth/google` | `{idToken}` | `{token, user}` |
 | `GET /api/me` | | `{user}` ou 401 |
-| `GET /api/data` | | `{data, updated_at}` ou `{data: null}` |
-| `PUT /api/data` | `{data}` | `{updated_at}` |
+| `GET /api/data` | | `{data, updated_at}` ou `{data: null}`. Com `?since=<updated_at>` e nada novo: `{same: true}` |
+| `PUT /api/data` | `{data, base}` | `{updated_at}`. `base` é o `updated_at` que o aparelho viu por último (`""` se nenhum). Se outro aparelho gravou depois: 409 com `{data, updated_at}` atuais, e o app junta as duas versões. Sem `base`, grava por cima |
+| `GET /api/push/key` | | `{key}`: chave pública dos avisos, vazia se o store não der suporte |
+| `POST /api/push/on` | `{sub, tz, hello}` | liga o aviso de conta vencendo neste aparelho |
+| `POST /api/push/off` | `{endpoint}` | desliga |
 | `GET /api/preview?url=...` | | `{ok, name, image, cash, n, pv}`: lê a página de um produto (metas de compra). Só para quem está logado, 40 por 10 minutos |
 
 `user` é `{id, email, name}`. O app guarda o token em `localStorage` (`rotino-token`).

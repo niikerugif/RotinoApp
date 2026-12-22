@@ -5,7 +5,7 @@
   var C = window.RotinoCloud = { enabled: !!B.enabled, kind: B.kind, loginUrl: "/entrar/", user: null };
   if (!C.enabled) return;
   C.ready = B.getUser().then(function (u) { C.user = u; return u; }).catch(function () { return null; });
-  C.load = function () { return B.load(); };
-  C.docRef = { set: function (obj) { return B.save(obj); } };
+  C.load = function (since) { return B.load(since); };
+  C.docRef = { set: function (obj, base) { return B.save(obj, base); } };
   C.signOut = function () { return B.signOut(); };
 })();

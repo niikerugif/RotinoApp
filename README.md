@@ -73,10 +73,9 @@ Rodar localmente: `cp .env.example .env`, defina o `AUTH_SECRET` e rode `node --
 
 ## O que ainda não tem
 
-- Notificações push.
 - Integração direta com relógios e pulseiras. Os dados de saúde entram à mão ou pelo `export.xml` do Apple Saúde.
 - Recuperação de senha por e-mail: o servidor ainda não envia e-mails.
-- Se a mesma conta for editada em dois aparelhos ao mesmo tempo, vale a última gravação.
+- Se o mesmo campo do mesmo item for mudado em dois aparelhos ao mesmo tempo, fica o valor do último que salvou. O resto das mudanças dos dois é juntado.
 
 ## Autor
 

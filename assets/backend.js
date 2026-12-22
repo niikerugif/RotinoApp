@@ -17,19 +17,22 @@
   var tok = function () { try { return localStorage.getItem(TK) || ""; } catch (e) { return ""; } };
   var setTok = function (t) { try { t ? localStorage.setItem(TK, t) : localStorage.removeItem(TK); } catch (e) {} };
   B.caps = { google: !!cfg.googleClientId, magic: false, reset: false };
-  var call = function (method, path, body) {
+  /* ms: desiste depois desse tempo (rede que conecta mas não responde) */
+  var call = function (method, path, body, ms) {
     var h = { "Content-Type": "application/json" }; if (tok()) h.Authorization = "Bearer " + tok();
-    return fetch(base + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
+    var ab = ms && window.AbortController ? new AbortController() : null, tm = ab && setTimeout(function () { ab.abort(); }, ms), end = function () { clearTimeout(tm); };
+    var p = fetch(base + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined, signal: ab ? ab.signal : undefined }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (!r.ok) { var e = new Error(j.error || "http " + r.status); e.status = r.status; e.body = j; throw e; }
         return j;
       });
     });
+    p.then(end, end); return p;
   };
   var take = function (j) { if (j.token) setTok(j.token); return { session: !!j.token }; };
   B.getUser = function () {
     if (!tok()) return Promise.resolve(null);
-    return call("GET", "/me").then(function (j) { return j.user ? userOf(j.user) : null; }).catch(function (e) {
+    return call("GET", "/me", null, 5000).then(function (j) { return j.user ? userOf(j.user) : null; }).catch(function (e) {
       if (e.status === 401) setTok(""); if (e.status === 401 || e.status === 403) return null; throw e;
     });
   };
@@ -67,7 +70,7 @@
     off: function (o) { return call("POST", "/push/off", o); }
   };
   /* since: versão que já temos; se não mudou, volta {same:true} sem baixar tudo */
-  B.load = function (since) { return call("GET", "/data" + (since ? "?since=" + encodeURIComponent(since) : "")).then(function (j) { return j.same ? { same: true } : j.data ? { data: j.data, updated_at: j.updated_at } : null; }); };
+  B.load = function (since, ms) { return call("GET", "/data" + (since ? "?since=" + encodeURIComponent(since) : ""), null, ms).then(function (j) { return j.same ? { same: true } : j.data ? { data: j.data, updated_at: j.updated_at } : null; }); };
   /* base: versão em que as mudanças foram feitas; erro 409 = outro aparelho gravou depois (e.body traz os dados atuais) */
   B.save = function (obj, base) { return call("PUT", "/data", { data: obj, base: base }); };
 })();

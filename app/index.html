@@ -956,18 +956,23 @@ async function pull(){
     if(takeRemote(row)) showRemote(); setStatus("salvo na nuvem");
   }catch(e){}
 }
-document.addEventListener("visibilitychange", ()=>{ if(document.hidden){ if(dirty && docRef) pushNow(); } else if(Date.now()-pulledAt > 5000) pull(); });
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden){ if(dirty && docRef) pushNow(); } else if(!docRef) reconnect(); else if(Date.now()-pulledAt > 5000) pull(); });
 window.addEventListener("online", ()=>{ if(docRef) pull(); else reconnect(); });
 setInterval(()=>{ if(docRef) pull(); else reconnect(); }, 60000);
-function reconnect(){ if(loaded && cloudOn() && !docRef) connect().then(m=>{ setStatus("salvo na nuvem"); if(m) save(); }).catch(()=>{}); }
+let joining = false;
+function reconnect(){
+  if(joining || !loaded || !cloudOn() || docRef) return; joining = true;
+  connect().then(m=>{ setStatus("salvo na nuvem"); if(m) save(); PUSH.sync(); }).catch(e=>{ if(e && e.status===401) setStatus("sua sessão acabou: recarregue e entre de novo para salvar na nuvem"); }).then(()=>{ joining = false; });
+}
 /* primeira conversa com o servidor depois de abrir (ou quando a internet volta) */
-async function connect(){
+async function connect(ms){
   const lts = Number(localStorage.getItem(LS+"-ts")||0), hasLocal = !!localStorage.getItem(LS);
-  const row = await RotinoCloud.load(), okRow = !!(row && row.data && row.data.fin); let mine = !okRow;
+  const row = await RotinoCloud.load("", ms), okRow = !!(row && row.data && row.data.fin); let mine = !okRow;
   if(okRow && base) { const ch = takeRemote(row); mine = sig(tidy(S))!==sig(base.data); if(loaded && ch) showRemote(); }
-  else if(okRow){ /* sem base (primeira vez nesta versão): vale o mais recente, como antes */
+  else if(okRow){ /* sem base (primeira vez nesta versão): se o daqui é mais novo, soma os dois, sem apagar nada; senão, vale o servidor */
     const t = tidy(row.data), newer = hasLocal && lts > (Date.parse(row.updated_at)||0); base = {at:row.updated_at, data:slim(t)};
-    if(newer) mine = true; else S = t; keepLocal(); }
+    const was = sig(S); if(newer){ S = merge(join3(undefined, tidy(S), t)); mine = true; } else S = t;
+    keepLocal(); if(loaded && sig(S)!==was) showRemote(); }
   else base = null;
   docRef = RotinoCloud.docRef; pulledAt = Date.now(); return mine;
 }
@@ -1030,6 +1035,10 @@ function handleShare(){
     setTimeout(()=>{ const i = document.querySelector('form[data-form="wish"] input[name="url"]'); if(i && i.value) i.dispatchEvent(new Event("input",{bubbles:true})); }, 120);
   }catch(e){}
 }
+/* conta sem nada guardado neste aparelho e sem conexão: não abre vazio, para ninguém começar do zero por engano */
+function noNet(){
+  $("#app").innerHTML = `<div class="card" style="max-width:480px;margin:40px auto;text-align:center"><h2>Não consegui carregar seus dados</h2><div class="sub" style="margin:8px 0 16px">Confira a internet e tente de novo. Nada foi apagado.</div><button class="p" type="button" onclick="location.reload()">Tentar de novo</button></div>`;
+}
 async function init0(){
   ui.sbc = false; 
   try{ const sv = localStorage.getItem("rotino-theme"); ui.theme = sv ? (sv==="light"?"light":"dark") : (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); }catch(e){}
@@ -1045,11 +1054,14 @@ async function init0(){
       const lastUid = localStorage.getItem(LS+"-uid");
       if(lastUid && lastUid !== u.id){ S = merge({}); base = null; localStorage.removeItem(LS); localStorage.removeItem(LS+"-ts"); localStorage.removeItem(LS+"-base"); }
       localStorage.setItem(LS+"-uid", u.id);
-      const mine = await connect();
+      const has = !!localStorage.getItem(LS); if(RotinoCloud.offline && has) throw 0; /* já sabemos que não há rede: abre com o que está aqui */
+      const mine = await connect(has ? 20000 : 0);
       if(!S.profile.name && u.name) S.profile.name = u.name.split(" ")[0];
       loaded = true; setStatus("salvo na nuvem"); restoreDraft(); render(); handleShare(); PUSH.sync();
       if(mine) save();
-    }catch(e){ docRef = null; loaded = true; setStatus("sem conexão, salvo neste aparelho"); restoreDraft(); render(); }
+    }catch(e){ docRef = null;
+      if(!localStorage.getItem(LS)){ noNet(); return; }
+      loaded = true; setStatus("sem conexão, salvo neste aparelho"); restoreDraft(); render(); handleShare(); toast("Sem conexão. O que você mudar fica guardado aqui e vai para a nuvem depois."); setTimeout(reconnect, 5000); }
   }
 }
 

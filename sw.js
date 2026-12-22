@@ -1,8 +1,21 @@
 /* Rotino: service worker simples. Guarda a casca do app para abrir rápido e funcionar sem internet.
    Chamadas ao backend (/api/) nunca passam por aqui. */
-const V = "rotino-v5";
+const V = "rotino-v6";
 const SHARE = "rotino-share"; // arquivos recebidos pelo "Compartilhar", até o app pegar
-const CORE = ["/", "/app/", "/entrar/", "/assets/tokens.css", "/assets/site.css", "/assets/auth.css", "/assets/icons/icon-192.png"];
+const CORE = ["/", "/app/", "/entrar/", "/assets/tokens.css", "/assets/site.css", "/assets/auth.css", "/assets/icons/icon-192.png",
+  "/assets/config.js", "/assets/backend.js", "/assets/cloud.js", "/assets/pwa.js", "/assets/fatura.js", "/assets/auth.js"];
+/* rede primeiro; sem rede, com erro no servidor ou sem resposta em 5 s, vale a cópia guardada (se houver) */
+let slow = 0; // rede que não responde: por 30 s não espera de novo
+const fresh = async (r, alt) => {
+  const c = await caches.open(V), hit = async () => (await c.match(r)) || (alt ? await c.match(alt) : undefined);
+  let done = false;
+  const net = fetch(r).then(res => { done = true; if (res.ok && !res.redirected) c.put(r, res.clone()).catch(() => {}); return res; });
+  const late = new Promise(ok => setTimeout(ok, Date.now() < slow ? 300 : 5000)).then(() => { if (!done) slow = Date.now() + 3e4; return hit(); });
+  try {
+    const res = await Promise.race([net, late.then(m => m || net)]);
+    return res.status >= 500 ? (await hit()) || res : res;
+  } catch (err) { const m = await hit(); if (m) return m; throw err; }
+};
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()).catch(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== SHARE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
@@ -22,13 +35,13 @@ self.addEventListener("fetch", e => {
     })());
     return;
   }
-  if (r.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/api/") || u.pathname === "/assets/config.js") return;
+  if (r.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/api/")) return;
   if (r.mode === "navigate") {
-    e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); return res; }).catch(() => caches.match(r).then(m => m || caches.match("/app/"))));
+    e.respondWith(fresh(r, u.pathname.startsWith("/app") ? "/app/" : u.pathname.startsWith("/entrar") ? "/entrar/" : "/"));
     return;
   }
   if (u.pathname.endsWith(".js") || u.pathname.endsWith(".css")) {
-    e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; }).catch(() => caches.match(r)));
+    e.respondWith(fresh(r));
     return;
   }
   e.respondWith(caches.match(r).then(m => { const net = fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; }).catch(() => m); return m || net; }));

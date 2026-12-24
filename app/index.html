@@ -589,13 +589,13 @@ html[data-theme=dark] input[type=date]::-webkit-calendar-picker-indicator{filter
 
 /* comparação lado a lado */
 /* pop-up do produto: centralizado no PC, sobe de baixo no celular */
-#prodwrap,#spwrap{position:fixed;inset:0;z-index:210;display:grid;place-items:center;padding:20px}
+#prodwrap,#spwrap,#qawrap{position:fixed;inset:0;z-index:210;display:grid;place-items:center;padding:20px}
 .prod{position:relative;width:min(880px,100%);max-height:min(88vh,760px);overflow:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line2);border-radius:28px;padding:0 20px 20px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;animation:prodin .25s cubic-bezier(.2,.7,.2,1)}
 .prod.still{animation:none}
 @keyframes prodin{from{opacity:0;transform:translateY(14px) scale(.98)}}
 .prod-h{position:sticky;top:0;z-index:2;background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -20px 4px;padding:14px 12px 10px 20px}
 .prod-h .x{flex:none;min-width:44px;min-height:44px;font-size:24px;line-height:1;color:var(--ink)}
-html:has(#prodwrap,#spwrap){overflow:hidden}
+html:has(#prodwrap,#spwrap,#qawrap){overflow:hidden}
 .prod .f3>:first-child{grid-column:1/-1}.prod .f3{grid-template-columns:1fr 1fr}
 @media (min-width:641px){.prod-im{position:sticky;top:72px}}
 .prod-h h2{margin:0;font-size:21px;line-height:1.25;overflow-wrap:anywhere}
@@ -667,6 +667,23 @@ html:has(#prodwrap,#spwrap){overflow:hidden}
 .sped form{display:grid;gap:14px;padding-top:4px}.sped .all{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
 .sped .sf{display:flex;gap:8px;justify-content:flex-end}@media (max-width:520px){.sped .sf button{flex:1}}
 
+/* gasto rápido: botão + em todas as telas e janela no alto, para o teclado do celular não cobrir */
+#qadd{position:fixed;right:24px;bottom:24px;z-index:19;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 20px 0 16px;border-radius:999px;background:var(--ponto);border-color:var(--ponto);color:var(--sobre-cor);font-weight:700;box-shadow:0 10px 30px var(--sombra)}
+#qadd[hidden]{display:none}
+#qadd:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.qav{font-size:28px!important;font-weight:700;min-height:60px}
+.insight.due{border-color:color-mix(in srgb,var(--red) 45%,var(--line))}.insight.due::before{background:var(--red)}
+.insight.due>div{min-width:0;overflow-wrap:anywhere}.insight.due>.sm{flex:none;margin-left:4px}
+.lk{all:unset;cursor:pointer;color:var(--mute);text-decoration:underline;text-underline-offset:3px}.lk:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+@media (max-width:860px){
+  #qadd{right:max(14px,env(safe-area-inset-right));bottom:calc(94px + env(safe-area-inset-bottom));width:56px;height:56px;padding:0;justify-content:center}
+  #qadd span{display:none}
+  #qawrap{place-items:start center;padding:max(12px,env(safe-area-inset-top)) 12px 12px}
+  #qawrap .prod{border-radius:24px;border-bottom:1px solid var(--line2);padding-bottom:20px;max-height:100%}
+  .insrow.hasdue{flex-wrap:wrap}.insrow.hasdue .insight{flex:1 1 100%;justify-content:flex-start}.insrow.hasdue .insight>div{flex:1}
+  .lk{padding:8px 0}
+}
+
 /* microanimações */
 html.tt *,html.tt *::before,html.tt *::after{transition:background-color .4s ease,color .4s ease,border-color .4s ease,fill .4s ease,stroke .4s ease!important}
 input,select,textarea{transition:border-color .2s,box-shadow .2s,background .2s}
@@ -700,7 +717,7 @@ input[type=checkbox]:active{transform:scale(.85)}
 
 /* barra flutuante (mobile e tablet): adapta a qualquer largura, altura e zoom */
 @media (max-width:860px){
-  .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .wrap{padding-bottom:calc(164px + env(safe-area-inset-bottom))}
   #tabs{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));background:color-mix(in srgb,var(--card) 94%,transparent);box-sizing:border-box;max-width:calc(100vw - 20px);gap:2px;padding:5px}
   #tabs.tabs button:not(.brand):not(.sbt):not(.prof){flex:1 1 0;min-width:0;min-height:54px;box-sizing:border-box;padding:7px 2px;border-radius:20px;flex-direction:column;justify-content:center;align-items:center;gap:3px;line-height:1.15;font-size:clamp(10px,3.1vw,12px);overflow:hidden;text-align:center;white-space:nowrap}
   #tabs.tabs button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -760,6 +777,7 @@ input[type=checkbox]:active{transform:scale(.85)}
 <div class="wrap">
   <header><div id="head"></div><div class="hr"><button class="iconbtn" id="eye" data-act="hidevals" aria-label="Ocultar valores" title="Ocultar valores"></button><button class="iconbtn" id="thm" data-act="theme" aria-label="Alternar tema claro e escuro" title="Alternar tema"></button><button class="iconbtn pbtn" data-act="profopen" aria-label="Perfil" title="Perfil"></button></div></header>
   <nav class="tabs" id="tabs"></nav>
+  <button type="button" id="qadd" data-act="qaopen" aria-label="Novo gasto" title="Novo gasto" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Novo gasto</span></button>
   <div id="app"></div>
 </div>
 
@@ -803,7 +821,7 @@ const HIDDEN = () => { try{ return localStorage.getItem("rotino-hide")==="1"; }c
 const brl = n => HIDDEN() ? "R$ •••" : (Number(n)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const brl0 = n => HIDDEN() ? "R$ •••" : (Number(n)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
 const kgf = n => (Number(n)||0).toLocaleString("pt-BR",{maximumFractionDigits:1})+" kg";
-const num = v => { v = String(v ?? "").trim().replace(/R\$\s*/i,""); if(!v) return 0; if(v.includes(",")) v = v.replace(/\./g,"").replace(",","."); const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const num = v => { v = String(v ?? "").trim().replace(/R\$\s*/i,""); if(!v) return 0; if(v.includes(",") || /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(v)) v = v.replace(/\./g,"").replace(",","."); /* 3.500 = três mil e quinhentos */ const n = parseFloat(v); return isFinite(n) ? n : 0; };
 const uid = () => Math.random().toString(36).slice(2,9);
 const pad = n => String(n).padStart(2,"0");
 const dkey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -1740,6 +1758,12 @@ function weightChart(w){
     <text x="${pl}" y="${H-4}">${esc(parseD(pts[0].date).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"}))}</text>
     <text x="${W-pr}" y="${H-4}" text-anchor="end">${esc(parseD(pts[pts.length-1].date).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"}))}</text></svg>`;
 }
+/* contas fixas deste mês que já venceram e não foram marcadas como pagas (as do cartão ficam de fora, como no aviso do celular) */
+const overdue = () => { const p = S.fin.paid[mkey(new Date())]||{}, d = new Date().getDate(); return S.fin.fixed.filter(x=>x.day && x.day<d && !p[x.id] && !x.viaCard).sort((a,b)=>a.day-b.day); };
+function dueHtml(l){
+  const x = l[0], n = l.length-1;
+  return `<div class="insight due"><div><b>${esc(x.name)}</b> venceu dia ${x.day}.${n?` <button type="button" class="lk" data-tab="fixos">Mais ${n} ${n===1?"atrasada":"atrasadas"}</button>`:""}</div><button type="button" class="sm" data-act="duepaid" data-id="${esc(x.id)}" aria-label="Já paguei ${esc(x.name)}">Já paguei</button></div>`;
+}
 function insight(){
   const now = mkey(new Date()), tab = ui.tab, f = S.fin;
   const dueSoon = () => { const l = f.fixed.filter(x=>x.day && !((f.paid[now]||{})[x.id])).map(x=>({x, d:x.day-new Date().getDate()})).filter(o=>o.d>=0 && o.d<=3).sort((a,b)=>a.d-b.d)[0]; return l ? `${l.x.name} vence ${l.d===0?"hoje":l.d===1?"amanhã":"em "+l.d+" dias"}.` : ""; };
@@ -1888,10 +1912,10 @@ function onbHtml(){
       <h2 class="onb-h">Como colocar a fatura</h2>
       <div class="sub onb-s">Leva um minuto e você não precisa ligar o banco.</div>
       <ol class="onb-ol">
-        ${st(1,"Abra Gastos e toque em Colar fatura","")}
+        ${st(1,"Abra Gastos e toque em Colar","")}
         ${st(2,"Copie as linhas da fatura","No app do banco ou no PDF. Cole uma compra por linha, assim: 05/12 MERCADO XYZ 123,45")}
         ${st(3,"Escolha o cartão e toque em Importar","As categorias que você já usou são aplicadas sozinhas. As novas você ajusta com um toque.")}
-        ${st(4,"Gastos avulsos e contas fixas","Use + Gasto para algo do dia. Contas fixas e entradas ficam em Dinheiro.")}
+        ${st(4,"Gastos avulsos e contas fixas","O botão + lança um gasto do dia de qualquer tela. Para parcelar, use + Compra em Gastos. Contas fixas e entradas ficam em Dinheiro.")}
       </ol>
     </div>
     <div class="onb-foot">
@@ -1929,7 +1953,7 @@ function paintNav(html){
 /* fecha uma janela com movimento; ela perde o id na hora, então abrir outra em seguida não se mistura */
 function bye(w){
   if(matchMedia("(prefers-reduced-motion:reduce)").matches || document.hidden || !w.animate){ w.remove(); return; }
-  w.className = "bye still"+(w.id==="prodwrap"||w.id==="spwrap"?" byeprod":""); w.removeAttribute("id"); w.inert = true;
+  w.className = "bye still"+(w.id==="prodwrap"||w.id==="spwrap"||w.id==="qawrap"?" byeprod":""); w.removeAttribute("id"); w.inert = true;
   [...w.children].forEach(c=>{ const s = c.classList.contains("scrim"), pop = c.classList.contains("pop"), t = getComputedStyle(c).transform, b = t==="none" ? "" : t+" ";
     c.animate(s ? [{opacity:1},{opacity:0}] : [{opacity:1,transform:t},{opacity:0,transform:pop ? "translateY(6px) scale(.97)" : "translateY(28px) "+b}], {duration:pop?130:190, easing:"ease-in", fill:"forwards"}); });
   setTimeout(()=>w.remove(), 190);
@@ -1942,8 +1966,8 @@ function render(){
   const wr = document.querySelector(".wrap"); if(wr) wr.classList.toggle("sbc", !!ui.sbc);
   const hr = new Date().getHours(), hello = hr<5?"Boa madrugada":hr<12?"Bom dia":hr<18?"Boa tarde":"Boa noite";
   const titles = {home:[hello+(pname()?", "+esc(pname().split(" ")[0]):""),"Sua rotina em um só lugar"],fatura:["Meus gastos","Cole a fatura, dê uma categoria a cada gasto e veja pra onde foi"],fixos:["Meu dinheiro","O que entra, as contas fixas e o que você guarda"],compras:["Minhas compras","O que você quer comprar, quanto já reservou e quanto juntar por mês"],care:["Minha saúde","Treino, comida, peso, água e o check do dia"]};
-  const ins = insight();
-  $("#head").innerHTML = `<div class="mbrand">${logoSvg(24)}</div><h1>${titles[ui.tab][0]}</h1><div class="sub">${titles[ui.tab][1]}</div>${(()=>{ /* Personalizar fica na mesma linha do aviso do dia */ const pers = (ui.tab==="home"||ui.tab==="care") && ui.edit!==ui.tab ? `<button class="sm pers" data-act="wdedit">${icon("brush",20,"currentColor",2.2)} Personalizar</button>` : ""; return ins||pers ? `<div class="insrow">${ins?`<div class="insight">${esc(ins)}</div>`:""}${pers}</div>` : ""; })()}`;
+  const od = ui.tab==="home" ? overdue() : [], ins = od.length ? "" : insight();
+  $("#head").innerHTML = `<div class="mbrand">${logoSvg(24)}</div><h1>${titles[ui.tab][0]}</h1><div class="sub">${titles[ui.tab][1]}</div>${(()=>{ /* Personalizar fica na mesma linha do aviso do dia */ const pers = (ui.tab==="home"||ui.tab==="care") && ui.edit!==ui.tab ? `<button class="sm pers" data-act="wdedit">${icon("brush",20,"currentColor",2.2)} Personalizar</button>` : ""; return ins||pers||od.length ? `<div class="insrow${od.length?" hasdue":""}">${od.length?dueHtml(od):ins?`<div class="insight">${esc(ins)}</div>`:""}${pers}</div>` : ""; })()}`;
   $("#app").innerHTML = ui.tab==="home" ? viewHome() : ui.tab==="fatura" ? viewFatura() : ui.tab==="fixos" ? viewFixos() : ui.tab==="compras" ? viewCompras() : viewCare();
   const ap = $("#app"); ap.classList.toggle("anim", ui.lastTab!==ui.tab); ui.lastTab = ui.tab;
   const st = $("#st"); if(st) st.textContent = statusTxt;
@@ -1959,6 +1983,10 @@ function render(){
   let ew = $("#spwrap"); const ex = ui.se && S.fin.spend.find(x=>x.id===ui.se);
   if(ex){ if(!ew){ ew = document.createElement("div"); ew.id = "spwrap"; document.body.appendChild(ew); } if(ew.dataset.k!==ex.id){ ew.dataset.k = ex.id; ew.innerHTML = spEditHtml(ex); } } /* aberto: não redesenha, para não perder o que foi digitado */
   else { if(ew) bye(ew); ui.se = null; }
+  let qw = $("#qawrap");
+  if(ui.qa){ if(!qw){ qw = document.createElement("div"); qw.id = "qawrap"; qw.innerHTML = quickHtml(); document.body.appendChild(qw); } } /* aberto: não redesenha */
+  else if(qw) bye(qw);
+  $("#qadd").hidden = !loaded || !!ui.edit || (ui.tab==="fatura" && !!ui.panel);
   let dw = $("#prodwrap");
   if(ui.prodView && (ui.tab==="compras"||ui.tab==="home") && S.fin.wishes.some(x=>x.id===ui.prodView.id)){ const had = !!dw; if(!dw){ dw = document.createElement("div"); dw.id = "prodwrap"; document.body.appendChild(dw); } dw.innerHTML = prodSheet(); if(had){ dw.classList.add("still"); dw.querySelector(".prod").classList.add("still"); } }
   else { if(dw) bye(dw); ui.prodView = null; }
@@ -1972,8 +2000,47 @@ function render(){
 /* ---- Fatura & gastos ---- */
 /* ---- compra lançada à mão: à vista ou parcelada, fora da fatura importada ---- */
 const BANCOS_FIXOS = ["Nubank","Itaú","Inter","Bradesco","Santander","C6"];
+const newSp = () => ({name:"", value:"", pay:"avista", n:"2", valmode:"total", start:"1", bank:"", other:"", cat:"", date: ui.month===mkey(new Date())?today():ui.month+"-01", month: ui.month});
+/* ---- gasto rápido: valor e nome, de qualquer tela; banco e categoria já vêm sugeridos ---- */
+const CAT_KW = [["Mercado","mercado|supermercado|hortifruti|feira|acougue|atacadao|assai|carrefour"],["Comida fora","ifood|restaurante|lanche|lanchonete|almoco|jantar|padaria|cafe|pizza|pizzaria|hamburguer|sorvete|acai|bar"],["Transporte","uber|99|taxi|gasolina|posto|combustivel|estacionamento|onibus|metro|pedagio"],["Saúde","farmacia|drogaria|remedio|remedios|consulta|dentista|exame|academia"],["Lazer","cinema|show|teatro|ingresso|jogo|passeio|viagem"],["Educação","curso|escola|faculdade|livro|livraria|papelaria"]].map(([c,k])=>[c, new RegExp("(^|[^a-z0-9])("+k+")([^a-z0-9]|$)")]);
+/* o que a pessoa já escolheu para esse nome vale mais; senão, uma palavra conhecida */
+function guessSpendCat(name){
+  const k = ruleKey(name), r = k && S.fin.rules[k]; if(r) return r;
+  const g = CAT_KW.find(([c,re])=>S.fin.cats.includes(c) && re.test(norm(name))); return g ? g[0] : "";
+}
+/* bancos por ordem de uso; o primeiro é o do último gasto lançado à mão */
+function quickBanks(){
+  const l = S.fin.spend, n = {}; l.forEach(x=>{ if(x.card){ const b = bankInfo(x.card).l; n[b] = (n[b]||0)+1; } });
+  const last = l.filter(x=>x.src==="manual" && !x.inst && x.card).pop(), first = last ? bankInfo(last.card).l : "";
+  return [...new Set([first, ...Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,3), "Dinheiro/Pix"].filter(Boolean))];
+}
+function quickHtml(){
+  const names = [...new Set(S.fin.spend.filter(x=>!x.inst).slice(-300).reverse().map(x=>x.name))].slice(0,40), banks = quickBanks();
+  return `<button class="scrim" data-act="qaclose" aria-label="Fechar" tabindex="-1"></button><div class="prod sped" role="dialog" aria-modal="true" aria-labelledby="qa-t">
+    <div class="prod-h"><h2 id="qa-t">Novo gasto</h2><button class="x" data-act="qaclose" aria-label="Fechar">×</button></div>
+    <form data-form="quick" autocomplete="off">
+      <label class="fld">Valor (R$)<input class="qav" name="value" inputmode="decimal" placeholder="0,00" maxlength="14" enterkeyhint="next" required></label>
+      <label class="fld">O que foi?<input name="name" list="qanames" placeholder="Ex.: almoço, mercado…" maxlength="70" enterkeyhint="done" required><datalist id="qanames">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>
+      <div class="chips" role="radiogroup" aria-label="Banco ou cartão">${banks.map((b,i)=>`<label class="chipr"><input type="radio" name="bank" value="${esc(b)}" ${i===0?"checked":""}><span>${b==="Dinheiro/Pix"?"":bankDot(bankInfo(b))}${b==="Dinheiro/Pix"?"Dinheiro ou Pix":esc(b)}</span></label>`).join("")}</div>
+      <label class="fld">Categoria<select name="cat"><option value="">Sem categoria</option>${S.fin.cats.map(c=>`<option>${esc(c)}</option>`).join("")}</select></label>
+      <div class="sub" id="qa-err" role="alert" style="color:var(--red)"></div>
+      <div class="sf"><button type="button" data-act="qamore">Mais opções</button><button class="p">Adicionar</button></div>
+    </form></div>`;
+}
+function openQuick(){ ui.qa = {cat:false}; render(); const i = document.querySelector("#qawrap [name=value]"); if(i) i.focus({preventScroll:true}); }
+function closeQuick(){ ui.qa = null; render(); $("#qadd").focus({preventScroll:true}); }
+/* parcelado, outra data ou outro banco: leva o que já foi digitado para o formulário completo */
+function quickMore(){
+  const d = Object.fromEntries(new FormData(document.querySelector('form[data-form="quick"]'))), money = d.bank==="Dinheiro/Pix";
+  ui.month = mkey(new Date()); const sp = newSp(); if(ui.q){ ui.q = ""; ui.qAll = false; }
+  ui.sp = Object.assign(sp, {name:d.name.trim(), value:d.value.trim(), cat:d.cat, bank: money ? "__money" : d.bank});
+  ui.qa = null; ui.tab = "fatura"; ui.panel = "add"; render(); draftSoon();
+  const f = document.querySelector(".compra"); if(f) f.scrollIntoView({block:"start"});
+}
+document.addEventListener("input", e=>{ const f = e.target.closest && e.target.closest('form[data-form="quick"]'); if(!f || !ui.qa) return;
+  $("#qa-err").textContent = ""; if(e.target.name==="cat") ui.qa.cat = true; else if(e.target.name==="name" && !ui.qa.cat) f.elements.cat.value = guessSpendCat(e.target.value); });
 function compraHtml(){
-  const d = ui.sp || (ui.sp = {name:"", value:"", pay:"avista", n:"2", valmode:"total", start:"1", bank:"", other:"", cat:"", date: ui.month===mkey(new Date())?today():ui.month+"-01", month: ui.month});
+  const d = ui.sp || (ui.sp = newSp());
   const used = [...new Set(S.fin.spend.map(x=>x.card).filter(Boolean))];
   const banks = [...new Set([...used.map(c=>bankInfo(c).l), ...BANCOS_FIXOS])].slice(0,10);
   const radio = (name, val, label, extra) => `<label class="chipr"><input type="radio" name="${name}" value="${esc(val)}" ${d[name]===val?"checked":""}><span>${extra||""}${esc(label)}</span></label>`;
@@ -2650,7 +2717,8 @@ document.addEventListener("click", e=>{
 document.addEventListener("keydown", e=>{
   if(e.key==="Escape" && ui.prodView){ e.stopImmediatePropagation(); closeProd(); return; }
   if(e.key==="Escape" && ui.se){ e.stopImmediatePropagation(); closeSpend(); return; }
-  if(e.key==="Tab" && (ui.prodView || ui.se)){ const l = [...document.querySelectorAll("#prodwrap, #spwrap")].flatMap(w=>[...w.querySelectorAll(".prod button, .prod a, .prod summary, .prod select, .prod input:not([type=hidden])")]).filter(x=>x.offsetParent), i = l.indexOf(document.activeElement);
+  if(e.key==="Escape" && ui.qa){ e.stopImmediatePropagation(); closeQuick(); return; }
+  if(e.key==="Tab" && (ui.prodView || ui.se || ui.qa)){ const l = [...document.querySelectorAll("#prodwrap, #spwrap, #qawrap")].flatMap(w=>[...w.querySelectorAll(".prod button, .prod a, .prod summary, .prod select, .prod input:not([type=hidden])")]).filter(x=>x.offsetParent), i = l.indexOf(document.activeElement);
     if(l.length && (i<0 || i===(e.shiftKey?0:l.length-1))){ e.preventDefault(); l[e.shiftKey?l.length-1:0].focus(); } return; }
   if((e.key==="Enter"||e.key===" ") && !ui.edit && e.target.matches && e.target.matches("[data-prod][tabindex]")){ e.preventDefault(); openProd(e.target.dataset.prod, e.target.dataset.opt); }
 });
@@ -2701,6 +2769,10 @@ document.addEventListener("click", e=>{
   if(a==="profcolor"){ S.profile = Object.assign({}, S.profile, {color:t.dataset.c}); save(); paintProfile(); return; }
   if(a==="fopen"){ ui.adding = Object.assign({}, ui.adding, {[t.dataset.k]:true}); render(); setTimeout(()=>{ const i = document.querySelector(".adder input:not([type=radio]):not([type=hidden])"); if(i) i.focus(); },30); return; }
   if(a==="fclose"){ const o = Object.assign({}, ui.adding); delete o[t.dataset.k]; ui.adding = o; render(); return; }
+  if(a==="duepaid"){ const m = mkey(new Date()), id = t.dataset.id, x = S.fin.fixed.find(y=>y.id===id); if(!x) return; (S.fin.paid[m] = S.fin.paid[m]||{})[id] = true; save(); render(); toast(`${x.name} marcada como paga`, ()=>{ (S.fin.paid[m]||{})[id] = false; save(); render(); }); return; }
+  if(a==="qaopen"){ openQuick(); return; }
+  if(a==="qaclose"){ closeQuick(); return; }
+  if(a==="qamore"){ quickMore(); return; }
   if(a==="profcfg"){ ui.prof = "cfg"; render(); return; }
   if(a==="profopen"){ if(ui.prof){ ui.prof = false; render(); return; } const r = t.getBoundingClientRect(); ui.pop = {l:r.left,t:r.top,r:r.right,b:r.bottom}; ui.prof = "menu"; render(); return; }
   if(a==="profclose"){ ui.prof = false; render(); return; }
@@ -2819,6 +2891,11 @@ document.addEventListener("submit", e=>{
   const f = e.target.closest("form[data-form]"); if(!f) return; e.preventDefault();
   const fd = Object.fromEntries(new FormData(f)); const kind = f.dataset.form;
   if(kind==="spedit"){ saveSpend(f.dataset.id, fd); return; }
+  if(kind==="quick"){ const v = num(fd.value), name = fd.name.trim(); if(!(v>0) || !name){ $("#qa-err").textContent = v>0 ? "Escreva o que foi." : "Digite um valor maior que zero."; f.elements[v>0?"name":"value"].focus(); return; }
+    const it = {id:uid(), name, value:Math.round(v*100)/100, cat:fd.cat||"", date:today(), card:fd.bank||"", bill:mkey(new Date()), src:"manual"}; S.fin.spend.push(it);
+    if(it.cat && ui.qa && ui.qa.cat) learn(it, it.cat); /* só aprende quando a pessoa escolheu, não com o palpite */
+    ui.qa = null; const ba = it.cat && budAlerts(it.bill).find(x=>x.c===it.cat);
+    save(); render(); $("#qadd").focus({preventScroll:true}); toast(`${brl(it.value)} em ${name.slice(0,30)}${ba?". "+budTxt(ba):""}`, ()=>{ S.fin.spend = S.fin.spend.filter(x=>x.id!==it.id); save(); render(); }); return; }
   if(kind==="spend"){ const p = parcelas(fd), name = (fd.name||"").trim(); if(!p || !name) return;
     const card = fd.bank==="__money" ? "Dinheiro/Pix" : fd.bank==="__other" ? (fd.other||"").trim().slice(0,30) : (fd.bank||"");
     const date = fd.date||today(), month = fd.month||ui.month, cat = fd.cat || S.fin.rules[ruleKey(name)] || "";
@@ -3049,11 +3126,16 @@ function cleanWidgets(rw){
 }
 
 /* ---- renderizadores ---- */
+/* quanto separar neste mês: a meta de guardar, o que já foi guardado ou o que as compras pedem (o maior, porque a meta também paga as compras) */
+function keepMonth(c){
+  const sv = S.fin.sv, m = mkey(new Date()), inM = sv.dep.filter(x=>!x.wish && x.date.startsWith(m)).reduce((a,x)=>a+x.value,0);
+  return Math.max(sv.goal||0, inM, c.save||0, 0);
+}
 function spendToday(c){
   if(!c.income) return "";
-  const d = new Date(), dim = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(), rest = dim - d.getDate() + 1, left = c.afterSave;
-  if(left <= 0) return `<div class="today neg"><div><div class="sub">Pode gastar hoje</div><div class="big">${brl0(0)}</div></div><div class="sub">Este mês já passou ${brl0(-left)} do que sobra${c.save?", contando o que você planejou guardar":""}.</div></div>`;
-  return `<div class="today"><div><div class="sub">Pode gastar hoje</div><div class="big">${brl0(left/rest)}</div></div><div class="sub">Sobram ${brl0(left)} para ${rest} ${rest===1?"dia":"dias"}${c.save?`, já tirando ${brl0(c.save)} das compras planejadas`:""}.</div></div>`;
+  const d = new Date(), dim = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(), rest = dim - d.getDate() + 1, keep = keepMonth(c), left = c.result-keep;
+  if(left <= 0) return `<div class="today neg"><div><div class="sub">Pode gastar hoje</div><div class="big">${brl0(0)}</div></div><div class="sub">Este mês já passou ${brl0(-left)} do que sobra${keep?`, contando ${brl0(keep)} para guardar`:""}.</div></div>`;
+  return `<div class="today"><div><div class="sub">Pode gastar hoje</div><div class="big">${brl0(left/rest)}</div></div><div class="sub">Sobram ${brl0(left)} para ${rest} ${rest===1?"dia":"dias"}${keep?`, já tirando ${brl0(keep)} para guardar`:""}.</div></div>`;
 }
 /* no Início: informar o salário (enquanto não houver) e registrar o dinheiro que entrou, sem ir até a aba Dinheiro */
 function incomeHtml(){
@@ -3063,7 +3145,7 @@ function incomeHtml(){
     : `<button type="button" class="sm addin" data-act="addin">+ Entrou dinheiro</button>`;
   return sal + `<div class="inrow">${add}</div>`;
 }
-function wMes(){ const {now,c} = hctx(); return `<div class="card"><div class="hd"><h2>${esc(monthName(now))}</h2><span class="sub">${c.income?`juntando ${brl0(c.save)}/mês · livre ${brl0(c.afterSave)}`:"informe quanto entra para começar"}</span></div>${spendToday(c)}${triTiles(c)}${incomeHtml()}</div>`; }
+function wMes(){ const {now,c} = hctx(); return `<div class="card"><div class="hd"><h2>${esc(monthName(now))}</h2><span class="sub">${c.income?`guardar ${brl0(keepMonth(c))} · livre ${brl0(c.result-keepMonth(c))}`:"informe quanto entra para começar"}</span></div>${spendToday(c)}${triTiles(c)}${incomeHtml()}</div>`; }
 function wAneis(){
   const cr = S.care, d = careDay(curDay()), cups = cupsOf(d), plan = cr.plan, pdone = planDone(d), habDone = cr.habits.filter(h=>d.habits[h.id]).length;
   return `<div class="card"><div class="hd"><h2>Hoje eu preciso…</h2><span class="sub">${habDone}/${cr.habits.length} hábitos</span></div><div class="rings">

@@ -29,6 +29,7 @@ export default async function () {
       return u;
     },
     updateUser: async (id, f) => one("update users set name = coalesce($2, name), picture = coalesce($3, picture) where id = $1 returning *", [id, f.name ?? null, f.picture ?? null]),
+    deleteUser: async id => { await pool.query("delete from users where id = $1", [id]); }, // dados e avisos saem junto (on delete cascade)
     getData: async id => {
       const r = await one("select data, updated_at from rotino_data where user_id = $1", [id]);
       return r ? { data: r.data, updated_at: r.updated_at.toISOString() } : null;

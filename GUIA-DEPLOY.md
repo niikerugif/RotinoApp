@@ -60,7 +60,8 @@ Com `STORE=file` (padrão do `.env.example`) ou `STORE=sqlite`, não precisa de 
 - `/app/` exige login e salva sozinho depois de cada mudança e ao sair da aba.
 - No primeiro login, os dados que a pessoa já tinha no navegador sobem para a conta.
 - Ao sair ou trocar de conta, a cópia local é descartada, para não vazar dados em navegador compartilhado.
-- Se duas abas ou aparelhos editarem ao mesmo tempo, vale a última gravação.
+- Se duas abas ou aparelhos editarem ao mesmo tempo, o app junta as mudanças dos dois. Só quando o mesmo campo do mesmo item muda nos dois vale o último que salvou.
+- Em Configurações > Conta, a pessoa pode excluir a conta. Isso apaga os dados do servidor e não tem volta.
 - O backup em arquivo (perfil > Backup) funciona com ou sem conta.
 
 ## Identidade visual

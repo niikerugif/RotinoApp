@@ -1065,6 +1065,23 @@ async function init0(){
   }
 }
 
+/* tira a conta e os dados deste aparelho e volta para a tela de entrada */
+async function leave(){
+  docRef = null; loaded = false;
+  try{ localStorage.removeItem(LS); localStorage.removeItem(LS+"-base"); localStorage.removeItem(LS+"-ts"); localStorage.removeItem(LS+"-uid"); await RotinoCloud.signOut(); }catch(e){} location.replace("/entrar/");
+}
+/* exclui a conta no servidor e só depois limpa o aparelho; se falhar, tudo continua como estava */
+async function delAccount(btn){
+  const i = $("#del-mail"), err = $("#del-err"), mail = i.value.trim().toLowerCase();
+  if(mail !== String(RotinoCloud.user.email||"").toLowerCase() || !mail){ err.textContent = "Digite o mesmo e-mail da sua conta."; i.focus(); return; }
+  btn.disabled = true; btn.textContent = "Excluindo…"; err.textContent = "";
+  try{ if(pushing) await pushing; await RotinoCloud.deleteAccount(mail); }
+  catch(e){ btn.disabled = false; btn.textContent = "Excluir para sempre"; err.textContent = e.status===401 ? "Sua sessão acabou. Entre de novo para excluir a conta." : e.status ? "Não consegui excluir a conta. Tente de novo." : "Sem resposta do servidor. Confira a internet e tente de novo."; return; }
+  clearTimeout(saveTimer); dirty = false; draftReady = false; try{ localStorage.removeItem(DRAFT); }catch(e){}
+  await Promise.race([PUSH.off(true), new Promise(r=>setTimeout(r,4000))]);
+  await leave();
+}
+
 /* ============ cálculos ============ */
 const billOf = x => x.bill || x.date.slice(0,7);
 const normAttrs = a => { const r = {}; if(a && typeof a==='object') Object.keys(a).slice(0,12).forEach(k=>{ r[String(k).slice(0,30)] = String(a[k]||'').slice(0,80); }); return r; };
@@ -2678,7 +2695,9 @@ document.addEventListener("click", e=>{
   if(a==="svsim"){ ui.sim = Math.max(0, num($("#sv-sim").value)); render(); }
   if(a==="signout"){
     draftReady = false; try{ localStorage.removeItem(DRAFT); }catch(e){}
-    (async()=>{ await Promise.race([Promise.all([PUSH.off(true), dirty && docRef ? pushNow() : 0]), new Promise(r=>setTimeout(r,4000))]); docRef = null; loaded = false; try{ localStorage.removeItem(LS); localStorage.removeItem(LS+"-base"); localStorage.removeItem(LS+"-ts"); localStorage.removeItem(LS+"-uid"); await RotinoCloud.signOut(); }catch(e){} location.replace("/entrar/"); })(); return; }
+    (async()=>{ await Promise.race([Promise.all([PUSH.off(true), dirty && docRef ? pushNow() : 0]), new Promise(r=>setTimeout(r,4000))]); await leave(); })(); return; }
+  if(a==="delask"||a==="delno"){ const on = a==="delask", i = $("#del-mail"); $("#del-box").hidden = !on; $("#del-ask").hidden = on; $("#del-err").textContent = ""; i.value = ""; (on ? i : $("#del-ask")).focus(); return; }
+  if(a==="delyes"){ delAccount(t); return; }
   if(a==="profcolor"){ S.profile = Object.assign({}, S.profile, {color:t.dataset.c}); save(); paintProfile(); return; }
   if(a==="fopen"){ ui.adding = Object.assign({}, ui.adding, {[t.dataset.k]:true}); render(); setTimeout(()=>{ const i = document.querySelector(".adder input:not([type=radio]):not([type=hidden])"); if(i) i.focus(); },30); return; }
   if(a==="fclose"){ const o = Object.assign({}, ui.adding); delete o[t.dataset.k]; ui.adding = o; render(); return; }
@@ -3382,6 +3401,11 @@ function profHtml(){
     <div class="cfg-h">Conta</div>
     ${cl ? `<div class="item"><div class="t"><b>${esc(cl.email)}</b><div class="sub">${pic?"Entrou com o Google":"Entrou com e-mail e senha"}</div></div><button class="sm out" data-act="signout">Sair</button></div>`
          : `<div class="item"><div class="t"><b>Sem conta</b><div class="sub">Os dados ficam só neste navegador.</div></div><a class="sm btnlink" href="/entrar/">Entrar</a></div>`}
+    ${cl && cl.email ? `<div class="item" style="flex-wrap:wrap"><div class="t"><b>Excluir conta</b><div class="sub">Apaga a conta e todos os seus dados. Não dá para desfazer.</div></div><button class="sm out" id="del-ask" data-act="delask">Excluir</button>
+      <div id="del-box" hidden style="flex:1 1 100%"><div class="sub" style="margin-bottom:10px">Gastos, metas, saúde e hábitos são apagados do servidor e deste aparelho. Se quiser guardar uma cópia, exporte o backup antes, em Dados.</div>
+        <label class="fld">Para confirmar, digite ${esc(cl.email)}<input id="del-mail" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="del-err"></label>
+        <div class="sub" id="del-err" role="alert" style="color:var(--red);margin:6px 0"></div>
+        <div class="row" style="gap:8px"><button class="sm" data-act="delno">Cancelar</button><button class="sm out" data-act="delyes">Excluir para sempre</button></div></div></div>` : ""}
     <div class="item"><div class="t"><b>Salvamento</b><div class="sub"><span id="st">${esc(statusTxt)}</span></div></div></div>
 
     <div class="cfg-h">Aparência</div>

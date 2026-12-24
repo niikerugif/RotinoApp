@@ -18,5 +18,6 @@
   C.ready = B.getUser().then(function (u) { keep(u); C.user = u; return u; }).catch(function () { C.offline = true; C.user = last(); return C.user; });
   C.load = function (since, ms) { return B.load(since, ms); };
   C.docRef = { set: function (obj, base) { return B.save(obj, base); } };
+  C.deleteAccount = function (email) { return B.deleteAccount(email); };
   C.signOut = function () { keep(null); return B.signOut(); };
 })();

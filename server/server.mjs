@@ -113,6 +113,14 @@ async function api(req, res, url, cors) {
     const u = t && await store.getUserById(t.sub);
     if (!u) return fail(res, 401, "unauthorized", cors);
     if (req.method === "GET" && p === "/me") return ok(res, 200, { user: pub(u) }, cors);
+    // apaga a conta e tudo que é dela. Não tem volta: o app manda o e-mail digitado pela pessoa como confirmação.
+    if (req.method === "POST" && p === "/me/delete") {
+      if (!store.deleteUser) return fail(res, 501, "delete disabled", cors);
+      const b = await body(req);
+      if (String(b.email || "").trim().toLowerCase() !== u.email) return fail(res, 400, "email mismatch", cors);
+      await store.deleteUser(u.id);
+      return ok(res, 200, { ok: true }, cors);
+    }
     // lê o link de um produto (metas de compra): nome, foto, preço à vista e parcelas
     if (req.method === "GET" && p === "/preview") {
       if (limited("pv:" + u.id, 40, 10 * 6e4)) return fail(res, 429, "too many requests", cors);

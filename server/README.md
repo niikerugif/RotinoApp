@@ -1,7 +1,7 @@
 # Servidor do Rotino
 
 Servidor do Rotino. Node 20 ou mais novo; só o store Postgres usa uma dependência (`pg`).
-Faz três coisas: cadastro e login por e-mail e senha, login com Google, e guardar os dados de cada pessoa.
+Faz cadastro e login por e-mail e senha, login com Google, guarda os dados de cada pessoa e avisa quando uma conta está para vencer.
 
 ```
 cp .env.example .env        # na raiz do projeto; defina AUTH_SECRET
@@ -29,7 +29,8 @@ Escolha com `STORE` no `.env`:
 
 Um store é um arquivo que exporta `default async function (dir)` devolvendo cinco funções async:
 `getUserByEmail(email)`, `getUserById(id)`, `createUser({id,email,name,hash})`, `getData(userId)` e `putData(userId, data)`.
-`store-postgres.example.mjs` mostra o formato com Postgres. Ele não foi testado, então confira antes de usar.
+`store-postgres.mjs`, usado na Upbase, é um exemplo completo com Postgres.
+Para a pessoa poder excluir a conta, o store precisa também de `deleteUser(id)`, que apaga o usuário, os dados e os avisos dele. Sem ela, a rota responde 501.
 
 ## Login com Google
 
@@ -56,6 +57,7 @@ Se preferir escrever o seu backend em outra linguagem, é só seguir isto. Tudo 
 | `POST /api/auth/login` | `{email, password}` | `{token, user}` ou 401 |
 | `POST /api/auth/google` | `{idToken}` | `{token, user}` |
 | `GET /api/me` | | `{user}` ou 401 |
+| `POST /api/me/delete` | `{email}` | apaga a conta e os dados, sem volta. `email` precisa ser o da conta: 400 se não for |
 | `GET /api/data` | | `{data, updated_at}` ou `{data: null}`. Com `?since=<updated_at>` e nada novo: `{same: true}` |
 | `PUT /api/data` | `{data, base}` | `{updated_at}`. `base` é o `updated_at` que o aparelho viu por último (`""` se nenhum). Se outro aparelho gravou depois: 409 com `{data, updated_at}` atuais, e o app junta as duas versões. Sem `base`, grava por cima |
 | `GET /api/push/key` | | `{key}`: chave pública dos avisos, vazia se o store não der suporte |

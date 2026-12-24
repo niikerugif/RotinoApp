@@ -61,6 +61,8 @@
   B.onRecovery = function () {};
   B.updatePassword = function () { return Promise.reject(new Error("unsupported")); };
   B.signOut = function () { setTok(""); return Promise.resolve(); };
+  /* exclui a conta e os dados no servidor; email é o que a pessoa digitou para confirmar */
+  B.deleteAccount = function (email) { return call("POST", "/me/delete", { email: email }, 15000); };
   /* lê o link de um produto no servidor: {ok, name, image, cash, n, pv} */
   B.preview = function (url) { return call("GET", "/preview?url=" + encodeURIComponent(url)); };
   /* aviso de conta vencendo */

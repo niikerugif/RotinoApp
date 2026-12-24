@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "page.upbase.rotino",
+      "sha256_cert_fingerprints": [
+        "29:B8:2A:CC:26:A5:A8:0B:1B:CF:E1:E6:01:85:DF:95:A3:AD:EC:F7:D5:55:42:12:7F:B7:31:4E:E9:EF:08:3B"
+      ]
+    }
+  }
+]

@@ -1,0 +1,5 @@
+# Só a configuração vai para o GitHub. O app gerado, a chave e o resto ficam neste computador.
+*
+!.gitignore
+!twa-manifest.json
+!LEIA-ME.md

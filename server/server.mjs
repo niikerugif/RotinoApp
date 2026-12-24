@@ -168,13 +168,14 @@ async function api(req, res, url, cors) {
 
 // ---- site estático (opcional) ----
 const root = path.resolve(here, "..");
-const OPEN = new Set(["", "app", "entrar", "assets", "favicon.ico", "manifest.webmanifest", "sw.js", "index.html"]);
+const OPEN = new Set(["", "app", "entrar", "assets", ".well-known", "favicon.ico", "manifest.webmanifest", "sw.js", "index.html"]);
 const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".gif": "image/gif", ".woff2": "font/woff2" };
 function serve(req, res, url) {
   let rel = decodeURIComponent(url.pathname).replace(/^\/+/, "");
-  if (!OPEN.has(rel.split("/")[0])) return fail(res, 404, "not found");
   let file = path.resolve(root, rel);
   if (file !== root && !file.startsWith(root + path.sep)) return fail(res, 403, "forbidden");
+  // confere o caminho já resolvido: "/assets/..%2fserver" não pode escapar das pastas liberadas
+  if (!OPEN.has(path.relative(root, file).split(path.sep)[0])) return fail(res, 404, "not found");
   try { if (fs.statSync(file).isDirectory()) file = path.join(file, "index.html"); } catch { return fail(res, 404, "not found"); }
   if (!fs.existsSync(file)) return fail(res, 404, "not found");
   const ext = path.extname(file), h = { "Content-Type": MIME[ext] || "application/octet-stream", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin" };
@@ -184,7 +185,9 @@ function serve(req, res, url) {
 }
 
 http.createServer(async (req, res) => {
-  const url = new URL(req.url, "http://x"), origin = req.headers.origin;
+  // endereço malformado (ex.: /%E0%A4%A): responde 400 em vez de derrubar o servidor
+  let url; try { url = new URL(req.url, "http://x"); decodeURIComponent(url.pathname); } catch { return fail(res, 400, "bad request"); }
+  const origin = req.headers.origin;
   if (url.pathname.startsWith("/api/")) {
     const cors = origin && ORIGINS.includes(origin) ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin", "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS" } : {};
     if (req.method === "OPTIONS") { res.writeHead(204, cors); return res.end(); }
